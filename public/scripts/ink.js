@@ -170,6 +170,25 @@
       return Promise.all([lead, ...parts.map(p => bloomIn(p, d))]);
     }));
   }
+  // Back to where you were. Opening a case study from the home page notes the scroll position there. "Back to all
+  // work" then drops its section anchor and marks the return, and the home page scrolls back to that spot before its
+  // first frame. With no saved spot (a direct visit) the link keeps its anchor. The browser's back button already
+  // restores the position by itself.
+  const SPOT_KEY = "home-spot:", RETURN_KEY = "home-return", here = p => p.replace(/index\.html$/, "");
+  const plain = e => !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+  document.querySelectorAll(".work-item a[href]").forEach(a => a.addEventListener("click", e => {
+    if (!plain(e)) return;
+    try { sessionStorage.setItem(SPOT_KEY + here(location.pathname), String(Math.round(scrollY))); } catch (err) {}
+  }));
+  document.querySelectorAll(".case a.back, .case-nav a[href*='#']").forEach(a => a.addEventListener("click", e => {
+    if (!plain(e)) return;
+    try {
+      const url = new URL(a.href, location.href);
+      if (sessionStorage.getItem(SPOT_KEY + here(url.pathname)) === null) return;
+      sessionStorage.setItem(RETURN_KEY, here(url.pathname));
+      a.href = url.pathname;
+    } catch (err) {}
+  }));
   // Which titles travel: the page being left notes its title names, and the arriving page finds the same names.
   addEventListener("pageswap", e => {
     if (!e.viewTransition) return;
@@ -1002,9 +1021,15 @@ float fineAt(vec2 pixel, float t){
   { let started = false;
     const enter = () => {
       if (started) return; started = true;
-      // Arriving at a section link (#ops), land there before the first frame, so the page doesn't show the top and
-      // then jump, and the ink starts with what is on screen.
-      try { const tgt = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (tgt && scrollY < 1) tgt.scrollIntoView({ block: "start", behavior: "instant" }); } catch (err) {}
+      // Coming back from a case study through "Back to all work", return to the exact spot the reader left. Otherwise,
+      // arriving at a section link (#ops), land there. Both happen before the first frame, so the page doesn't show the
+      // top and then jump, and the ink starts with what is on screen.
+      try {
+        const back = sessionStorage.getItem(RETURN_KEY) === here(location.pathname); sessionStorage.removeItem(RETURN_KEY);
+        const y = back ? parseFloat(sessionStorage.getItem(SPOT_KEY + here(location.pathname))) : NaN;
+        if (Number.isFinite(y)) scrollTo({ top: Math.min(y, document.documentElement.scrollHeight - innerHeight), behavior: "instant" });
+        else { const tgt = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (tgt && scrollY < 1) tgt.scrollIntoView({ block: "start", behavior: "instant" }); }
+      } catch (err) {}
       const vt = window.inkVT;
       if (vt && vt.ready) { inkGo = false; const go = () => { inkGo = true; }; vt.ready.then(go, go); setTimeout(go, 1500); }
       bloomAll(document.querySelector(".page"), 150, travellers());
