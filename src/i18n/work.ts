@@ -11,7 +11,7 @@ type Block =
   // The home-lab map, drawn inline so it follows the theme. Each node is [name, role].
   | { type: "orbit"; zone: string; outside: string; pc: [string, string]; laptop: [string, string]; mac: [string, string]; link: string; alt: string; caption: string };
 export type Section = { title: string; blocks: Block[] };
-export type CaseStudyKey = "inspection" | "feedback" | "notchq" | "homelab";
+export type CaseStudyKey = "inspection" | "feedback" | "notchq" | "homelab" | "tournament";
 export type CaseStudy = {
   key: CaseStudyKey;
   kind: string;
@@ -145,6 +145,26 @@ const en: CaseStudy[] = [
     limits: { title: "Not built yet", text: "A NAS and a dedicated server are still plans. Addresses, hostnames and access details are left out on purpose." },
     closing: "The game servers taught me to expose as little as possible. The lab is built around that lesson.",
   },
+  {
+    key: "tournament",
+    kind: "Gothia Cup and Partille Cup, summer 2023",
+    title: "Tournament livestream crew",
+    lead: "At Gothia Cup and Partille Cup, thousands of youth matches are streamed live from automated cameras spread across fields and halls in and around Gothenburg. A camera that drops means a match that families far away can't watch. I was on the crew that kept those cameras running for the whole tournament week.",
+    summary: "Crew work at Gothia Cup and Partille Cup 2023: mounting and tuning automated match cameras, setting up 5G routers and keeping every livestream running all week.",
+    sections: [
+      { title: "The events", blocks: [{ type: "p", text: "Partille Cup, the handball tournament, ran from 3 to 8 July 2023 and planned to stream around 2,500 matches live. Gothia Cup, the youth football tournament, ran from 16 to 22 July and planned to stream more than 2,000 matches from pitches in Gothenburg and nearby towns. Both used automated AI cameras. These are the organisers' own figures, published before each event." }] },
+      { title: "What we did", blocks: [{ type: "list", items: [
+        "Placed and mounted the cameras at each pitch and court, and connected them to power and the network.",
+        "Set up local mobile 5G routers so each camera could send its stream.",
+        "Adjusted each camera precisely: its position, its lens and the fine settings, so the whole field was in frame.",
+        "Monitored every feed for connection and stability through the week.",
+        "Repaired or readjusted any camera that needed it, every day of the event.",
+      ] }] },
+      { title: "One fault, start to finish", blocks: [{ type: "p", text: "During a live match, a lawnmower ran over a camera's cable at one of the football fields. We ran out to the pitch, repaired the connection and got the camera streaming again while the matches were still being played." }] },
+    ],
+    links: [["Gothia Cup 2023, the organiser's facts", "https://gothiacup.se/en/post/all-you-need-to-know-about-gothia-cup-2023"], ["Partille Cup 2023, the organiser's facts", "https://partillecup.com/en/post/all-you-need-to-know-about-partille-cup-2023"]],
+    limits: { title: "What this page doesn't claim", text: "The cameras and the streaming platform belonged to the organisers and their technology partner. We installed, tuned and kept them running; I didn't design the system. The event figures are the organisers', not counts of what our crew handled." },
+  },
 ];
 
 const sv: CaseStudy[] = [
@@ -265,6 +285,26 @@ const sv: CaseStudy[] = [
     limits: { title: "Inte byggt än", text: "En NAS och en dedikerad server är fortfarande planer. Adresser, värdnamn och åtkomstuppgifter är utelämnade med avsikt." },
     closing: "Spelservrarna lärde mig att exponera så lite som möjligt. Labbet är byggt kring den lärdomen.",
   },
+  {
+    key: "tournament",
+    kind: "Gothia Cup och Partille Cup, sommaren 2023",
+    title: "Livesändningsteam på turneringar",
+    lead: "På Gothia Cup och Partille Cup sänds tusentals ungdomsmatcher live från automatiska kameror utspridda över planer och hallar i och runt Göteborg. En kamera som tappar betyder en match som familjer långt borta inte kan se. Jag var med i teamet som höll kamerorna igång hela turneringsveckan.",
+    summary: "Teamarbete på Gothia Cup och Partille Cup 2023: montera och ställa in automatiska matchkameror, sätta upp 5G-routrar och hålla sändningarna igång hela veckan.",
+    sections: [
+      { title: "Evenemangen", blocks: [{ type: "p", text: "Partille Cup, handbollsturneringen, pågick 3–8 juli 2023 och planerade att sända runt 2 500 matcher live. Gothia Cup, ungdomsturneringen i fotboll, pågick 16–22 juli och planerade att sända över 2 000 matcher från planer i Göteborg och kringliggande orter. Båda använde automatiska AI-kameror. Siffrorna är arrangörernas egna, publicerade före respektive turnering." }] },
+      { title: "Vad vi gjorde", blocks: [{ type: "list", items: [
+        "Placerade och monterade kamerorna vid varje plan, och kopplade in dem till ström och nätverk.",
+        "Satte upp lokala mobila 5G-routrar så att varje kamera kunde skicka sin ström.",
+        "Finjusterade varje kamera: position, objektiv och de små inställningarna, så att hela planen kom med i bild.",
+        "Bevakade varje ström för uppkoppling och stabilitet under hela veckan.",
+        "Lagade eller justerade varje kamera som behövde det, varje dag under turneringen.",
+      ] }] },
+      { title: "Ett fel, från början till slut", blocks: [{ type: "p", text: "Under en livesänd match körde en gräsklippare över en kamerakabel vid en av fotbollsplanerna. Vi sprang ut till planen, lagade anslutningen och fick kameran att sända igen medan matcherna fortfarande spelades." }] },
+    ],
+    links: [["Gothia Cup 2023, arrangörens fakta", "https://gothiacup.se/en/post/all-you-need-to-know-about-gothia-cup-2023"], ["Partille Cup 2023, arrangörens fakta", "https://partillecup.com/en/post/all-you-need-to-know-about-partille-cup-2023"]],
+    limits: { title: "Det här påstår sidan inte", text: "Kamerorna och sändningsplattformen tillhörde arrangörerna och deras teknikpartner. Vi installerade, ställde in och höll dem igång; jag har inte designat systemet. Siffrorna om evenemangen är arrangörernas, inte det vårt team hanterade." },
+  },
 ];
 
 const hu: CaseStudy[] = [
@@ -384,6 +424,26 @@ const hu: CaseStudy[] = [
     ],
     limits: { title: "Ami még nincs kész", text: "Egy NAS és egy dedikált szerver egyelőre csak terv. A címeket, gépneveket és hozzáférési adatokat szándékosan kihagytam." },
     closing: "A játékszerverek megtanították, hogy a lehető legkevesebbet tegyem ki a netre. A labor erre a tanulságra épül.",
+  },
+  {
+    key: "tournament",
+    kind: "Gothia Cup és Partille Cup, 2023 nyara",
+    title: "Élő közvetítések technikai csapata",
+    lead: "A Gothia Cupon és a Partille Cupon több ezer utánpótlásmeccset közvetítenek élőben automata kamerákról, amelyek Göteborgban és környékén, pályákon és csarnokokban vannak szétszórva. Ha egy kamera kiesik, azt a meccset nem láthatják a távol élő családok. Annak a csapatnak a tagja voltam, amely az egész tornahéten működésben tartotta ezeket a kamerákat.",
+    summary: "Csapatmunka a 2023-as Gothia és Partille Cupon: automata meccskamerák felszerelése és beállítása, 5G-routerek, és az élő adások fenntartása egész héten.",
+    sections: [
+      { title: "A rendezvények", blocks: [{ type: "p", text: "A Partille Cup kézilabdatornát 2023. július 3. és 8. között rendezték, és nagyjából 2500 meccs élő közvetítését tervezték. A Gothia Cup utánpótlás-labdarúgótornát július 16. és 22. között tartották, és több mint 2000 meccset terveztek élőben közvetíteni Göteborg és a környező városok pályáiról. Mindkettő automata MI-kamerákat használt. A számok a szervezők saját adatai, amelyeket a tornák előtt tettek közzé." }] },
+      { title: "Amit csináltunk", blocks: [{ type: "list", items: [
+        "Elhelyeztük és felszereltük a kamerákat minden pályánál, és bekötöttük őket az áramba és a hálózatba.",
+        "Helyi mobil 5G-routereket telepítettünk, hogy minden kamera el tudja küldeni az adását.",
+        "Minden kamerát pontosan beállítottunk: a helyzetét, az objektívét és a finombeállításait, hogy az egész pálya képben legyen.",
+        "Egész héten figyeltük minden adás kapcsolatát és stabilitását.",
+        "Megjavítottunk vagy újraállítottunk minden kamerát, amelyiknek szüksége volt rá, a torna minden napján.",
+      ] }] },
+      { title: "Egy hiba az elejétől a végéig", blocks: [{ type: "p", text: "Egy élőben közvetített meccs alatt az egyik focipályánál egy fűnyíró átment egy kamera kábelén. Kirohantunk a pályára, megjavítottuk a csatlakozást, és a kamera újra adott, miközben a meccsek még folytak." }] },
+    ],
+    links: [["Gothia Cup 2023, a szervező adatai", "https://gothiacup.se/en/post/all-you-need-to-know-about-gothia-cup-2023"], ["Partille Cup 2023, a szervező adatai", "https://partillecup.com/en/post/all-you-need-to-know-about-partille-cup-2023"]],
+    limits: { title: "Amit ez az oldal nem állít", text: "A kamerák és a közvetítési platform a szervezőké és technológiai partnerükké voltak. Mi telepítettük, beállítottuk és működésben tartottuk őket; a rendszert nem én terveztem. A rendezvények számai a szervezők adatai, nem azt mutatják, mennyit kezelt a csapatunk." },
   },
 ];
 

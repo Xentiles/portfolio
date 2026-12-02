@@ -2,9 +2,9 @@
 import type { Lang } from "./strings";
 
 export const workSlugs = {
-  en: { inspection: "/work/building-inspection/", feedback: "/work/feedback-intelligence/", notchq: "/work/notchq/", homelab: "/work/home-lab/" },
-  sv: { inspection: "/sv/arbete/byggnadsinspektion/", feedback: "/sv/arbete/feedback-intelligence/", notchq: "/sv/arbete/notchq/", homelab: "/sv/arbete/hemmalabb/" },
-  hu: { inspection: "/hu/munkak/epuletvizsgalat/", feedback: "/hu/munkak/feedback-intelligence/", notchq: "/hu/munkak/notchq/", homelab: "/hu/munkak/otthoni-labor/" },
+  en: { inspection: "/work/building-inspection/", feedback: "/work/feedback-intelligence/", notchq: "/work/notchq/", homelab: "/work/home-lab/", tournament: "/work/tournament-streaming/" },
+  sv: { inspection: "/sv/arbete/byggnadsinspektion/", feedback: "/sv/arbete/feedback-intelligence/", notchq: "/sv/arbete/notchq/", homelab: "/sv/arbete/hemmalabb/", tournament: "/sv/arbete/turneringsstreaming/" },
+  hu: { inspection: "/hu/munkak/epuletvizsgalat/", feedback: "/hu/munkak/feedback-intelligence/", notchq: "/hu/munkak/notchq/", homelab: "/hu/munkak/otthoni-labor/", tournament: "/hu/munkak/torna-kozvetites/" },
 } as const;
 
 export const home = {
@@ -28,8 +28,9 @@ export const home = {
     },
     ops: {
       title: "Keeping systems running.",
-      lead: "Infrastructure I run myself, grown from game servers into the lab behind my AI work.",
+      lead: "Hands-on infrastructure work: on a tournament camera crew, and in the lab I run at home.",
       rows: [
+        { key: "tournament", kind: "Gothia Cup and Partille Cup, summer 2023", title: "Tournament livestream crew", text: "We kept the automated match cameras streaming through each tournament week: mounting and aiming the cameras, setting up their 5G routers and watching every feed, so a fault was fixed before a match was lost.", note: "When a lawnmower ran over a camera cable at one of the football fields, we ran out and repaired it while the matches were live.", cta: "Read the case study" },
         { key: "homelab", kind: "Personal infrastructure, ongoing", title: "Home lab", text: "It began with hosting game servers more than ten years ago. Today my MacBook sends work over Tailscale and SSH to a home PC that runs my AI agents, and an HP laptop handles files and small local models.", note: "Heavy agent jobs go to the PC over Tailscale, and every pipeline reports back, over SSH or as a Discord message when a step finishes.", cta: "Read the case study" },
       ],
     },
@@ -99,8 +100,9 @@ export const home = {
     },
     ops: {
       title: "Att hålla system igång.",
-      lead: "Infrastruktur jag driver själv, som har vuxit från spelservrar till labbet bakom mitt AI-arbete.",
+      lead: "Praktiskt infrastrukturarbete: i ett kamerateam på turneringar och i labbet jag driver hemma.",
       rows: [
+        { key: "tournament", kind: "Gothia Cup och Partille Cup, sommaren 2023", title: "Livesändningsteam på turneringar", text: "Vi höll de automatiska matchkamerorna sändande genom varje turneringsvecka: monterade och riktade kamerorna, satte upp deras 5G-routrar och bevakade varje ström, så att fel åtgärdades innan en match gick förlorad.", note: "När en gräsklippare körde över en kamerakabel vid en av fotbollsplanerna sprang vi ut och lagade den medan matcherna sändes live.", cta: "Läs fallstudien" },
         { key: "homelab", kind: "Egen infrastruktur, pågående", title: "Hemmalabb", text: "Det började med att jag hostade spelservrar för mer än tio år sedan. I dag skickar min MacBook jobb via Tailscale och SSH till en dator hemma som kör mina AI-agenter, och en HP-laptop sköter filer och små lokala modeller.", note: "Tunga agentjobb går till datorn via Tailscale, och varje pipeline rapporterar tillbaka, via SSH eller som ett Discordmeddelande när ett steg är klart.", cta: "Läs fallstudien" },
       ],
     },
@@ -170,8 +172,9 @@ export const home = {
     },
     ops: {
       title: "Rendszerek üzemben tartása.",
-      lead: "Infrastruktúra, amelyet magam üzemeltetek: játékszerverekből nőtt ki belőle az MI-munkámat kiszolgáló labor.",
+      lead: "Gyakorlati infrastruktúra-munka: egy tornák kameráit üzemeltető csapatban és az otthoni laboromban.",
       rows: [
+        { key: "tournament", kind: "Gothia Cup és Partille Cup, 2023 nyara", title: "Élő közvetítések technikai csapata", text: "Az automata meccskamerákat a tornahetek alatt végig adásban tartottuk: felszereltük és beállítottuk a kamerákat, telepítettük az 5G-routereiket, és figyeltünk minden adást, hogy a hibát kijavítsuk, mielőtt egy meccs elveszne.", note: "Amikor az egyik focipályánál egy fűnyíró átment egy kamera kábelén, kirohantunk és megjavítottuk, miközben a meccsek élőben mentek.", cta: "Esettanulmány" },
         { key: "homelab", kind: "Saját infrastruktúra, folyamatban", title: "Otthoni labor", text: "Több mint tíz éve játékszerverek üzemeltetésével kezdődött. Ma a MacBookom Tailscale-en és SSH-n keresztül küld munkát egy otthoni gépre, amely az MI-ágenseimet futtatja, a fájlokat és a kis helyi modelleket pedig egy HP laptop kezeli.", note: "A nehéz ágensfeladatok Tailscale-en át az otthoni gépre mennek, és minden folyamat visszajelez: SSH-n, vagy Discord-üzenetben, amikor egy lépés elkészül.", cta: "Esettanulmány" },
       ],
     },
