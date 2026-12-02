@@ -57,6 +57,7 @@ const schema = noSchema ? null : study ? caseSchema(lang, study, hrefFor(lang), 
     <link rel="preload" href="/fonts/libron/Libron-Bold.woff2" as="font" type="font/woff2" crossorigin />
     <!-- Apply the saved theme before first paint, so Paper visitors never see a Charcoal flash. -->
     <script is:inline>try{var s=JSON.parse(localStorage.getItem("dn-site")||"{}");if(s.mode==="paper")document.documentElement.dataset.mode="paper";}catch(e){}</script>
+    <script is:inline>(function(){var r=document.documentElement;addEventListener("pagereveal",function(e){r.dataset.revealed=e.viewTransition?"vt":"1";});if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;r.classList.add("ink-pending");setTimeout(function(){r.classList.remove("ink-pending");},3000);})();</script>
   </head>
   <body>
     <a class="skip" href="#main">{t.skip}</a>

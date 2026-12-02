@@ -952,7 +952,17 @@ float fineAt(vec2 pixel, float t){
   primeOrbit();
   apply();
   requestAnimationFrame(loop);
-  bloomAll(document.querySelector(".page"), 150);
+  // Entrance: the ink blooms in on a fresh load. A page entered through a cross-document view transition
+  // shows at once, because the transition is its entrance (blooming after it flashed the finished page first).
+  // pagereveal fires just before the first frame; the head script notes it if it came before this script.
+  { let started = false;
+    const enter = () => {
+      if (started) return; started = true;
+      if (root.dataset.revealed !== "vt") bloomAll(document.querySelector(".page"), 150);
+      root.classList.remove("ink-pending");
+    };
+    if (root.dataset.revealed || !("onpagereveal" in window)) enter();
+    else { addEventListener("pagereveal", e => { root.dataset.revealed = e.viewTransition ? "vt" : "1"; enter(); }, { once: true }); setTimeout(enter, 1000); } }
 })();
 
   // Show the frosted band only once the page has scrolled under the bar.

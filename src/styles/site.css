@@ -340,6 +340,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .orbit-map .o-home { fill: var(--ink-wash); stroke: var(--ink); stroke-opacity: .32; stroke-width: 1; }
 .orbit-map[data-zones="ring"] .o-home { fill: none; stroke-opacity: .5; stroke-dasharray: 3 5; }
 .orbit-map[data-zones="ring"] .o-name, .orbit-map[data-zones="ring"] .o-role { paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+.orbit-map .z-on { paint-order: stroke; stroke: var(--surface); stroke-width: 9px; stroke-linejoin: round; }
 .orbit-map .o-line { stroke: var(--ink); stroke-opacity: .55; stroke-width: 1.2; }
 .orbit-map .o-arrow { fill: none; stroke: var(--ink); stroke-opacity: .8; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .orbit-map .o-ring { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
@@ -368,6 +369,9 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 
 /* Card to case study: the project title glides into the page heading (cross-document View Transitions). */
 @view-transition { navigation: auto; }
+/* Until the script starts the bloom, content waits unseen, so no finished frame flashes before the ink soaks in.
+   A page entered through a view transition skips the bloom: the transition is its entrance. */
+.ink-pending [data-ink] { visibility: hidden; }
 /* Things in transit use orbital timing: quick through the middle, slow at both ends. */
 :root { --transit: cubic-bezier(.65, 0, .35, 1); }
 ::view-transition-group(*) { animation-duration: 520ms; animation-timing-function: var(--transit); }
