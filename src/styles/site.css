@@ -326,22 +326,32 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .flow li { display: flex; align-items: center; gap: 8px; }
 .flow li span { padding: 8px 12px; border: 1px solid var(--ink-soft); border-radius: 6px; background: var(--surface); font: 500 13px/18px var(--font-ui); }
 .flow li:not(:last-child)::after { content: "→"; opacity: .6; font: 400 14px/1 var(--font-ui); }
-/* Home-lab map: inline SVG in the page ink. The wide drawing shows above 560px, the tall one below. */
+/* Home-lab map: inline SVG in the page ink. The wide drawing shows above 560px, the tall one below.
+   Zones: "shade" fills the home network softly and names both areas inside them; "ring" draws the
+   home network as a dashed ring and names each area on its own boundary. */
 .orbit-frame { border: 1px solid var(--ink-soft); border-radius: 10px; background: var(--surface); padding: clamp(12px, 3vw, 28px); }
 .orbit-map svg { display: block; width: 100%; height: auto; overflow: visible; }
 .orbit-tall { display: none !important; max-width: 400px; margin-inline: auto; }
 @media (max-width: 560px) { .orbit-wide { display: none !important; } .orbit-tall { display: block !important; } }
-.orbit-map .o-soft { fill: none; stroke: var(--ink-soft); stroke-width: 1.2; }
-.orbit-map .o-dash { stroke-width: 1; stroke-dasharray: 3 5; }
+.orbit-map .o-orbit { fill: none; stroke: var(--ink); stroke-opacity: .28; stroke-width: 1.2; }
+.orbit-map .o-home { fill: var(--ink-wash); stroke: var(--ink); stroke-opacity: .32; stroke-width: 1; }
+.orbit-map[data-zones="ring"] .o-home { fill: none; stroke-opacity: .5; stroke-dasharray: 3 5; }
+.orbit-map[data-zones="shade"] .z-on, .orbit-map[data-zones="ring"] .z-in { display: none; }
+.orbit-map[data-zones="ring"] .o-name, .orbit-map[data-zones="ring"] .o-role { paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+.orbit-map .z-on { paint-order: stroke; stroke: var(--surface); stroke-width: 7px; stroke-linejoin: round; }
 .orbit-map .o-line { stroke: var(--ink); stroke-opacity: .55; stroke-width: 1.2; }
+.orbit-map .o-arrow { fill: none; stroke: var(--ink); stroke-opacity: .8; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .orbit-map .o-ring { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
-.orbit-map .o-solid { fill: var(--ink); }
-.orbit-map .o-mover { fill: var(--accent); transition: fill 600ms ease; }
+.orbit-map .o-solid { fill: var(--ink); transform-box: fill-box; transform-origin: center; }
+.orbit-map .o-solid.arrive { animation: o-arrive 700ms var(--spring); }
+@keyframes o-arrive { 35% { transform: scale(1.3); } }
+.orbit-map .o-mover { fill: var(--accent); transition: fill 500ms ease; }
 .orbit-map .o-mover.rest { fill: var(--ink); }
+.orbit-map .o-trail { fill: var(--accent); opacity: 0; }
 .orbit-map .o-name { font: 700 17px var(--font-display); fill: var(--ink); }
 .orbit-map .o-role { font: 400 13px var(--font-ui); fill: var(--ink); fill-opacity: .72; }
-.orbit-map .o-link { font: italic 400 14px var(--font-display); fill: var(--ink); fill-opacity: .72; }
-.orbit-map .o-zone { font: 500 12px var(--font-ui); fill: var(--ink); fill-opacity: .72; }
+.orbit-map .o-link { font: italic 400 14px var(--font-display); fill: var(--ink); fill-opacity: .8; }
+.orbit-map .o-zone { font: 600 12px var(--font-ui); letter-spacing: .02em; fill: var(--ink); fill-opacity: .66; }
 .principle-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .principle-cards li { display: grid; gap: 6px; padding: 18px; border: 1px solid var(--ink-soft); border-radius: 8px; background: var(--surface); }
 .principle-cards strong { font: 700 17px/1.3 var(--font-display); }

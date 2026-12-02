@@ -866,29 +866,50 @@ float fineAt(vec2 pixel, float t){
   addEventListener("focus", wake);
 
   /* ---------- Home-lab map ---------- */
-  // The orange dot travels once from the MacBook to the home PC (transit easing) when the map comes into
-  // view, then rests in ink. It stays at rest with reduced motion or while motion is paused.
+  // Every few seconds while the map is in view, the orange dot leaves the MacBook, travels to the home PC
+  // (transit easing) with a short fading trail, and the PC answers with a small arrive spring. Between runs
+  // the dot rests in ink inside the MacBook ring. Reduced motion or pause keeps it at rest.
   { const map = document.querySelector("[data-orbit-map]");
     if (map && "IntersectionObserver" in window) {
-      const movers = [...map.querySelectorAll(".o-mover")];
-      const pts = m => [m.dataset.from, m.dataset.to].map(v => v.split(",").map(Number));
-      const place = (m, [x, y]) => { m.setAttribute("cx", x.toFixed(1)); m.setAttribute("cy", y.toFixed(1)); };
+      const svgs = [...map.querySelectorAll("svg")].map(svg => {
+        const m = svg.querySelector(".o-mover"), [a, b] = [m.dataset.from, m.dataset.to].map(v => v.split(",").map(Number));
+        return { m, a, b, trail: [...svg.querySelectorAll(".o-trail")], pc: svg.querySelector(".o-solid") };
+      });
       const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const at = (s, k) => [s.a[0] + (s.b[0] - s.a[0]) * k, s.a[1] + (s.b[1] - s.a[1]) * k];
+      const place = (el, [x, y]) => { el.setAttribute("cx", x.toFixed(1)); el.setAttribute("cy", y.toFixed(1)); };
       const still = () => reduce || paused;
-      if (!still()) movers.forEach(m => place(m, pts(m)[0]));
-      const travel = () => {
-        if (still()) { movers.forEach(m => { place(m, pts(m)[1]); m.classList.add("rest"); }); return; }
-        movers.forEach(m => m.classList.remove("rest"));
-        const t0 = performance.now(), dur = 1600;
+      const rest = () => svgs.forEach(s => { place(s.m, s.a); s.m.classList.add("rest"); s.m.style.opacity = ""; s.trail.forEach(t => t.style.opacity = 0); });
+      let inView = false, running = false, timer = 0;
+      const every = () => +(map.dataset.every || 6000);
+      const run = () => {
+        timer = 0;
+        if (!inView || still()) { rest(); return; }
+        running = true;
+        svgs.forEach(s => s.m.classList.remove("rest"));
+        const t0 = performance.now(), dur = 1500, lag = [0.05, 0.1, 0.15], fade = [.5, .3, .15];
         const step = now => {
-          const t = Math.min(1, (now - t0) / dur), k = still() ? 1 : ease(t);
-          movers.forEach(m => { const [a, b] = pts(m); place(m, [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]); });
-          if (t < 1 && !still()) requestAnimationFrame(step); else movers.forEach(m => { place(m, pts(m)[1]); m.classList.add("rest"); });
+          const t = Math.min(1, (now - t0) / dur);
+          if (still()) { running = false; rest(); return; }
+          svgs.forEach(s => {
+            place(s.m, at(s, ease(t)));
+            s.trail.forEach((el, i) => { const k = Math.max(0, t - lag[i]); place(el, at(s, ease(k))); el.style.opacity = t > 0 && t < 1 ? fade[i] * Math.min(1, t / lag[i]) : 0; });
+          });
+          if (t < 1) { requestAnimationFrame(step); return; }
+          // Arrive: the dot sinks into the PC, which answers with a small spring, then it waits at home.
+          svgs.forEach(s => { s.m.style.opacity = 0; s.pc.classList.remove("arrive"); void s.pc.getBBox(); s.pc.classList.add("arrive"); });
+          setTimeout(() => { rest(); running = false; if (inView && !still()) timer = setTimeout(run, every() - dur); }, 700);
         };
         requestAnimationFrame(step);
       };
-      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); setTimeout(travel, 250); } }, { threshold: 0.5 });
-      io.observe(map.querySelector(".orbit-frame"));
+      rest();
+      new IntersectionObserver(es => {
+        inView = es.some(e => e.isIntersecting);
+        if (inView && !running && !timer) timer = setTimeout(run, 400);
+        if (!inView && timer) { clearTimeout(timer); timer = 0; }
+      }, { threshold: 0.4 }).observe(map.querySelector(".orbit-frame"));
+      // Pressing play again restarts the loop if the map is on screen.
+      if (pauseBtn) pauseBtn.addEventListener("click", () => { if (inView && !running && !timer && !still()) timer = setTimeout(run, 400); });
     } }
 
   primeOrbit();

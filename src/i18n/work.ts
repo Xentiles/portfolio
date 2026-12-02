@@ -9,7 +9,7 @@ type Block =
   | { type: "cards"; items: [string, string][] }
   | { type: "figure"; src: string; alt: string; caption: string }
   // The home-lab map, drawn inline so it follows the theme. Each node is [name, role].
-  | { type: "orbit"; zone: string; pc: [string, string]; laptop: [string, string]; mac: [string, string]; link: string; alt: string; caption: string };
+  | { type: "orbit"; zone: string; outside: string; pc: [string, string]; laptop: [string, string]; mac: [string, string]; link: string; alt: string; caption: string };
 export type Section = { title: string; blocks: Block[] };
 export type CaseStudyKey = "inspection" | "feedback" | "notchq" | "homelab";
 export type CaseStudy = {
@@ -127,7 +127,7 @@ const en: CaseStudy[] = [
     summary: "My home lab: a MacBook sends AI agent jobs over Tailscale and SSH to a home PC, and a laptop runs small local models. It grew out of hosting game servers.",
     sections: [
       { title: "What runs where", blocks: [
-        { type: "orbit", zone: "Home network", pc: ["Home PC", "AI agents, media server"], laptop: ["HP laptop", "Files and small local models"], mac: ["MacBook", "Interface, anywhere"], link: "SSH over Tailscale", alt: "The home network holds the home PC, which runs AI agents and a media server, and the HP laptop, which keeps files and runs small local models. The MacBook travels an orbit around it and reaches the home PC over SSH through Tailscale.", caption: "What runs where. Addresses, hostnames and services are left out on purpose." },
+        { type: "orbit", zone: "Home network", outside: "Outside the home", pc: ["Home PC", "AI agents, media server"], laptop: ["HP laptop", "Files and small local models"], mac: ["MacBook", "Interface"], link: "SSH over Tailscale", alt: "The home network holds the home PC, which runs AI agents and a media server, and the HP laptop, which keeps files and runs small local models. The MacBook moves outside the home and reaches the home PC over SSH through Tailscale; a dot travels from the MacBook to the PC to show the direction.", caption: "What runs where. Addresses, hostnames and services are left out on purpose." },
         { type: "list", items: [
           "MacBook: the interface. I work from it anywhere and send jobs to the other machines.",
           "Home PC: AI agent workloads and heavier experiments, plus a media server and a few other personal servers.",
@@ -247,7 +247,7 @@ const sv: CaseStudy[] = [
     summary: "Mitt hemmalabb: en MacBook skickar AI-agentjobb via Tailscale och SSH till en dator hemma, och en laptop kör små lokala modeller. Det växte ur mina spelservrar.",
     sections: [
       { title: "Vad som körs var", blocks: [
-        { type: "orbit", zone: "Hemnätverk", pc: ["Datorn hemma", "AI-agenter, mediaserver"], laptop: ["HP-laptop", "Filer och små lokala modeller"], mac: ["MacBook", "Gränssnitt, var som helst"], link: "SSH via Tailscale", alt: "Hemnätverket rymmer datorn hemma, som kör AI-agenter och en mediaserver, och HP-laptopen, som har filer och kör små lokala modeller. MacBooken rör sig i en bana runt det och når datorn hemma via SSH genom Tailscale.", caption: "Vad som körs var. Adresser, värdnamn och tjänster är utelämnade med avsikt." },
+        { type: "orbit", zone: "Hemnätverk", outside: "Utanför hemmet", pc: ["Datorn hemma", "AI-agenter, mediaserver"], laptop: ["HP-laptop", "Filer och små lokala modeller"], mac: ["MacBook", "Gränssnitt"], link: "SSH via Tailscale", alt: "Hemnätverket rymmer datorn hemma, som kör AI-agenter och en mediaserver, och HP-laptopen, som har filer och kör små lokala modeller. MacBooken rör sig utanför hemmet och når datorn hemma via SSH genom Tailscale; en punkt färdas från MacBooken till datorn för att visa riktningen.", caption: "Vad som körs var. Adresser, värdnamn och tjänster är utelämnade med avsikt." },
         { type: "list", items: [
           "MacBook: gränssnittet. Jag arbetar från den var som helst och skickar jobb till de andra datorerna.",
           "Datorn hemma: AI-agenter och tyngre experiment, plus en mediaserver och några andra personliga servrar.",
@@ -367,7 +367,7 @@ const hu: CaseStudy[] = [
     summary: "Otthoni laborom: a MacBook Tailscale-en és SSH-n küld MI-ágensfeladatokat egy otthoni gépre, egy laptop kis helyi modelleket futtat. Játékszerverekből nőtt ki.",
     sections: [
       { title: "Mi hol fut", blocks: [
-        { type: "orbit", zone: "Otthoni hálózat", pc: ["Otthoni PC", "MI-ágensek, médiaszerver"], laptop: ["HP laptop", "Fájlok és kis helyi modellek"], mac: ["MacBook", "Kezelőfelület, bárhonnan"], link: "SSH Tailscale-en át", alt: "Az otthoni hálózatban van az otthoni PC, amely MI-ágenseket és egy médiaszervert futtat, és a HP laptop, amely fájlokat tárol és kis helyi modelleket futtat. A MacBook pályán kering körülötte, és Tailscale-en keresztül SSH-n éri el az otthoni PC-t.", caption: "Mi hol fut. A címeket, gépneveket és szolgáltatásokat szándékosan kihagytam." },
+        { type: "orbit", zone: "Otthoni hálózat", outside: "Otthonon kívül", pc: ["Otthoni PC", "MI-ágensek, médiaszerver"], laptop: ["HP laptop", "Fájlok és kis helyi modellek"], mac: ["MacBook", "Kezelőfelület"], link: "SSH Tailscale-en át", alt: "Az otthoni hálózatban van az otthoni PC, amely MI-ágenseket és egy médiaszervert futtat, és a HP laptop, amely fájlokat tárol és kis helyi modelleket futtat. A MacBook otthonon kívül mozog, és Tailscale-en keresztül SSH-n éri el az otthoni PC-t; egy pont a MacBooktól a PC felé halad, hogy jelezze az irányt.", caption: "Mi hol fut. A címeket, gépneveket és szolgáltatásokat szándékosan kihagytam." },
         { type: "list", items: [
           "MacBook: a kezelőfelület. Bárhonnan dolgozom róla, és innen küldök munkát a többi gépre.",
           "Otthoni PC: MI-ágensek és nehezebb kísérletek, emellett egy médiaszerver és néhány más személyes szerver.",
