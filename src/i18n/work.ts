@@ -163,7 +163,7 @@ const en: CaseStudy[] = [
       { title: "One fault, start to finish", blocks: [{ type: "p", text: "During a live match, a lawnmower ran over a camera's cable at one of the football fields. We ran out to the pitch, repaired the connection and got the camera streaming again while the matches were still being played." }] },
     ],
     links: [["Gothia Cup 2023, the organiser's facts", "https://gothiacup.se/en/post/all-you-need-to-know-about-gothia-cup-2023"], ["Partille Cup 2023, the organiser's facts", "https://partillecup.com/en/post/all-you-need-to-know-about-partille-cup-2023"]],
-    limits: { title: "What this page doesn't claim", text: "The cameras and the streaming platform belonged to the organisers and their technology partner. We installed, tuned and kept them running; I didn't design the system. The event figures are the organisers', not counts of what our crew handled." },
+    limits: { title: "What this page doesn't claim", text: "I worked for the tournaments, on the crew that installed, tuned and kept the cameras running. The cameras and the streaming platform came from the organisers' technology partner, and I didn't design the system. The event figures are the organisers', not counts of what our crew handled." },
   },
 ];
 
@@ -303,7 +303,7 @@ const sv: CaseStudy[] = [
       { title: "Ett fel, från början till slut", blocks: [{ type: "p", text: "Under en livesänd match körde en gräsklippare över en kamerakabel vid en av fotbollsplanerna. Vi sprang ut till planen, lagade anslutningen och fick kameran att sända igen medan matcherna fortfarande spelades." }] },
     ],
     links: [["Gothia Cup 2023, arrangörens fakta", "https://gothiacup.se/en/post/all-you-need-to-know-about-gothia-cup-2023"], ["Partille Cup 2023, arrangörens fakta", "https://partillecup.com/en/post/all-you-need-to-know-about-partille-cup-2023"]],
-    limits: { title: "Det här påstår sidan inte", text: "Kamerorna och sändningsplattformen tillhörde arrangörerna och deras teknikpartner. Vi installerade, ställde in och höll dem igång; jag har inte designat systemet. Siffrorna om evenemangen är arrangörernas, inte det vårt team hanterade." },
+    limits: { title: "Det här påstår sidan inte", text: "Jag arbetade för turneringarna, i teamet som installerade, ställde in och höll kamerorna igång. Kamerorna och sändningsplattformen kom från arrangörernas teknikpartner, och jag har inte designat systemet. Siffrorna om evenemangen är arrangörernas, inte det vårt team hanterade." },
   },
 ];
 
@@ -443,7 +443,7 @@ const hu: CaseStudy[] = [
       { title: "Egy hiba az elejétől a végéig", blocks: [{ type: "p", text: "Egy élőben közvetített meccs alatt az egyik focipályánál egy fűnyíró átment egy kamera kábelén. Kirohantunk a pályára, megjavítottuk a csatlakozást, és a kamera újra adott, miközben a meccsek még folytak." }] },
     ],
     links: [["Gothia Cup 2023, a szervező adatai", "https://gothiacup.se/en/post/all-you-need-to-know-about-gothia-cup-2023"], ["Partille Cup 2023, a szervező adatai", "https://partillecup.com/en/post/all-you-need-to-know-about-partille-cup-2023"]],
-    limits: { title: "Amit ez az oldal nem állít", text: "A kamerák és a közvetítési platform a szervezőké és technológiai partnerükké voltak. Mi telepítettük, beállítottuk és működésben tartottuk őket; a rendszert nem én terveztem. A rendezvények számai a szervezők adatai, nem azt mutatják, mennyit kezelt a csapatunk." },
+    limits: { title: "Amit ez az oldal nem állít", text: "A tornáknak dolgoztam, abban a csapatban, amely telepítette, beállította és működésben tartotta a kamerákat. A kamerák és a közvetítési platform a szervezők technológiai partnerétől származtak, a rendszert nem én terveztem. A rendezvények számai a szervezők adatai, nem azt mutatják, mennyit kezelt a csapatunk." },
   },
 ];
 

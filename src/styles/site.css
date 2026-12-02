@@ -329,7 +329,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 /* On phones the flow reads top to bottom, so no arrow is left hanging at the end of a wrapped row. */
 @media (max-width: 560px) { .flow { flex-direction: column; align-items: flex-start; gap: 4px; } .flow li { flex-direction: column; align-items: flex-start; gap: 4px; } .flow li:not(:last-child)::after { content: "↓"; padding-left: 14px; } }
 /* Home-lab map: inline SVG in the page ink. The side view shows above 560px, the higher camera below.
-   Zones: "shade" fills the home network softly; "ring" draws it as a dashed ring. */
+   Zones: "ring" (chosen) draws the home network as a dashed ring; "shade" fills it softly. */
 .orbit-frame { border: 1px solid var(--ink-soft); border-radius: 10px; background: var(--surface); padding: clamp(12px, 3vw, 28px); }
 .orbit-map svg { display: block; width: 100%; height: auto; overflow: visible; }
 .orbit-tall { display: none !important; max-width: 420px; margin-inline: auto; }

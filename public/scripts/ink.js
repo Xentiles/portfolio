@@ -868,7 +868,7 @@ float fineAt(vec2 pixel, float t){
   /* ---------- Home-lab map ---------- */
   // One solar system, one camera. On phones the map starts from the desktop's side view and the camera
   // tilts up into place (transit easing) the first time it comes into view; then the labels settle in.
-  // After that, every few seconds while the map is in view, the orange dot leaves the MacBook, travels to
+  // After that, every four seconds while the map is in view, the orange dot leaves the MacBook, travels to
   // the home PC with a short fading trail, and the PC answers with a small arrive spring. Between runs the
   // dot rests in ink inside the MacBook ring. Reduced motion or pause keeps everything at rest.
   { const map = document.querySelector("[data-orbit-map]");
@@ -907,7 +907,7 @@ float fineAt(vec2 pixel, float t){
       });
       const rest = () => svgs.forEach(s => { place(s.m, s.a); s.m.classList.add("rest"); s.m.style.opacity = ""; s.trail.forEach(t => t.style.opacity = 0); });
       let inView = false, running = false, timer = 0, tilting = false;
-      const every = () => +(map.dataset.every || 6000);
+      const every = () => +(map.dataset.every || 4000);
       const run = () => {
         timer = 0;
         if (!inView || still()) { rest(); return; }

@@ -68,7 +68,7 @@ const layouts = [
 ];
 const camData = (cam: Cam) => JSON.stringify(cam);
 ---
-<figure class="case-media orbit-map" data-orbit-map data-zones="shade">
+<figure class="case-media orbit-map" data-orbit-map data-zones="ring" data-every="4000">
   <div class="orbit-frame">
     {layouts.map((L) => (
       <svg class={L.cls} viewBox={L.box} role="img" aria-label={alt} data-cam={camData(L.cam)} data-base={JSON.stringify({ C, ...base })}>
