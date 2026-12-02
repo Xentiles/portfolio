@@ -1,84 +1,95 @@
 ---
 // The home-lab map: the home network sits inside an orbit that stands for everywhere outside the home.
 // The MacBook travels that orbit and reaches the home PC over SSH through Tailscale. Drawn inline so the
-// ink follows the Carbon and Magnesium themes. A wide drawing serves larger screens and a tall one serves
-// phones, so the labels never shrink below reading size.
+// ink follows the Carbon and Magnesium themes.
+//
+// One solar system, one camera. Desktop sees it from the side, so the orbits read as flat ellipses. Phones
+// see the same system from higher up, so the orbits open towards circles and fit a narrow screen with the
+// labels at reading size. Both drawings come from the same base coordinates through a camera (scale k, tilt
+// t, centre). On phones, ink.js starts the camera at the desktop view and tilts it up into place the first
+// time the map comes into view; labels settle in once the camera stops.
+//
 // Motion (ink.js): every few seconds while the map is in view, the orange dot leaves the MacBook, travels
 // the line with a fading trail and arrives at the PC. Between runs it rests in ink inside the MacBook ring.
-// With reduced motion or pause it stays at rest, and the arrowhead still shows the direction.
+// With reduced motion or pause the camera is already in place, the dot stays at rest, and the arrowhead
+// still shows the direction.
 interface Props { zone: string; outside: string; pc: [string, string]; laptop: [string, string]; mac: [string, string]; link: string; alt: string; caption: string }
 const { zone, outside, pc, laptop, mac, link, alt, caption } = Astro.props;
+type P = [number, number];
+// Base system (desktop coordinates).
+const C: P = [360, 170];
+const base = { mac: [565, 57] as P, pc: [300, 178] as P, laptop: [420, 166] as P };
+const orbit = { cx: 360, cy: 170, rx: 310, ry: 118 }, home = { cx: 350, cy: 172, rx: 168, ry: 60 }, rot = -8;
+// Camera: p -> centre + (k, k*t) * (p - C).
+type Cam = { k: number; t: number; c: P };
+const camWide: Cam = { k: 1, t: 1, c: C };
+const camTall: Cam = { k: 0.55, t: 2.25, c: [180, 222] };
+const view = (cam: Cam, [x, y]: P): P => [cam.c[0] + cam.k * (x - C[0]), cam.c[1] + cam.k * cam.t * (y - C[1])];
+const matrix = (cam: Cam) => `matrix(${cam.k} 0 0 ${+(cam.k * cam.t).toFixed(4)} ${+(cam.c[0] - cam.k * C[0]).toFixed(2)} ${+(cam.c[1] - cam.k * cam.t * C[1]).toFixed(2)})`;
+const f = (n: number) => n.toFixed(1);
+// The line stops short of the PC, and a small chevron near its end points the way work travels.
+const link2 = (m: P, p: P) => {
+  const len = Math.hypot(p[0] - m[0], p[1] - m[1]), dx = (p[0] - m[0]) / len, dy = (p[1] - m[1]) / len, nx = -dy, ny = dx;
+  const end: P = [p[0] - dx * 13, p[1] - dy * 13], tip: P = [p[0] - dx * 22, p[1] - dy * 22], back: P = [tip[0] - dx * 9, tip[1] - dy * 9];
+  return { end, arrow: `M${f(back[0] + nx * 5)} ${f(back[1] + ny * 5)} L${f(tip[0])} ${f(tip[1])} L${f(back[0] - nx * 5)} ${f(back[1] - ny * 5)}` };
+};
 // Tall layout: long roles break into two lines at the word nearest the middle.
 const split = (s: string): string[] => {
-  if (s.length <= 20) return [s];
+  if (s.length <= 18) return [s];
   const words = s.split(" ");
   let best = 1, bestGap = Infinity;
   for (let i = 1; i < words.length; i++) { const gap = Math.abs(words.slice(0, i).join(" ").length - words.slice(i).join(" ").length); if (gap < bestGap) { best = i; bestGap = gap; } }
   return [words.slice(0, best).join(" "), words.slice(best).join(" ")];
 };
-type P = [number, number];
-type Layout = {
-  cls: string; box: string;
-  orbit: { cx: number; cy: number; rx: number; ry: number; rot: number };
-  home: { cx: number; cy: number; rx: number; ry: number; rot: number };
-  mac: P; pc: P; laptop: P;
-  macLabel: { x: number; y: number; anchor: string }; pcLabel: { x: number; y: number }; laptopLabel: { x: number; y: number; anchor: string; lines: string[] };
-  link: { x: number; y: number; rot: number; anchor: string };
-  zoneIn: P; outIn: P; zoneOn: P; outOn: P;
+type Label = { x: number; y: number; anchor: string; cls: string; text: string; rot?: number };
+const build = (cls: string, box: string, cam: Cam, labels: (n: { mac: P; pc: P; laptop: P }) => Label[]) => {
+  const n = { mac: view(cam, base.mac), pc: view(cam, base.pc), laptop: view(cam, base.laptop) };
+  return { cls, box, cam, n, l: link2(n.mac, n.pc), labels: labels(n) };
 };
-const layouts: Layout[] = [
-  { cls: "orbit-wide", box: "0 0 720 320",
-    orbit: { cx: 360, cy: 170, rx: 310, ry: 118, rot: -8 }, home: { cx: 350, cy: 172, rx: 168, ry: 60, rot: -8 },
-    mac: [565, 57], pc: [300, 178], laptop: [420, 166],
-    macLabel: { x: 565, y: 22, anchor: "middle" }, pcLabel: { x: 300, y: 214 }, laptopLabel: { x: 436, y: 196, anchor: "start", lines: [laptop[1]] },
-    link: { x: 470, y: 89, rot: -24.5, anchor: "middle" },
-    zoneIn: [300, 145], outIn: [300, 95], zoneOn: [318, 122], outOn: [270, 66] },
-  { cls: "orbit-tall", box: "0 0 360 470",
-    orbit: { cx: 180, cy: 250, rx: 150, ry: 205, rot: -8 }, home: { cx: 188, cy: 318, rx: 134, ry: 86, rot: 0 },
-    mac: [202, 58], pc: [112, 312], laptop: [264, 300],
-    macLabel: { x: 202, y: 22, anchor: "middle" }, pcLabel: { x: 112, y: 346 }, laptopLabel: { x: 264, y: 332, anchor: "middle", lines: split(laptop[1]) },
-    link: { x: 176, y: 176, rot: 0, anchor: "start" },
-    zoneIn: [204, 258], outIn: [92, 196], zoneOn: [218, 238], outOn: [96, 92] },
+const lines = (x: number, y: number, anchor: string, name: string, role: string[], gap = 20): Label[] =>
+  [{ x, y, anchor, cls: "o-name", text: name }, ...role.map((r, i) => ({ x, y: y + gap + i * 17, anchor, cls: "o-role", text: r }))];
+const layouts = [
+  build("orbit-wide", "0 0 720 320", camWide, (n) => [
+    { x: 300, y: 95, anchor: "middle", cls: "o-zone", text: outside },
+    { x: 300, y: 145, anchor: "middle", cls: "o-zone", text: zone },
+    { x: 470, y: 89, anchor: "middle", cls: "o-link", text: link, rot: -24.5 },
+    ...lines(n.pc[0], n.pc[1] + 36, "middle", pc[0], [pc[1]]),
+    ...lines(n.laptop[0] + 16, n.laptop[1] + 30, "start", laptop[0], [laptop[1]]),
+    ...lines(n.mac[0], n.mac[1] - 35, "middle", mac[0], [mac[1]], 18),
+  ]),
+  build("orbit-tall", "0 26 360 362", camTall, (n) => [
+    { x: n.mac[0] - 64, y: n.mac[1] + 42, anchor: "end", cls: "o-link", text: link },
+    { x: camTall.c[0], y: camTall.c[1] + 128, anchor: "middle", cls: "o-zone", text: outside },
+    { x: camTall.c[0] - 38, y: camTall.c[1] - 52, anchor: "middle", cls: "o-zone", text: zone },
+    ...lines(n.pc[0], n.pc[1] + 34, "middle", pc[0], split(pc[1]), 19),
+    ...lines(n.laptop[0] + 14, n.laptop[1] + 5, "start", laptop[0], split(laptop[1]), 19),
+    ...lines(n.mac[0], n.mac[1] - 32, "middle", mac[0], [mac[1]], 17),
+  ]),
 ];
-// The line stops short of the PC, and a small chevron near its end points the way work travels.
-const geo = (l: Layout) => {
-  const [mx, my] = l.mac, [px, py] = l.pc;
-  const len = Math.hypot(px - mx, py - my), dx = (px - mx) / len, dy = (py - my) / len, nx = -dy, ny = dx;
-  const end: P = [px - dx * 13, py - dy * 13];
-  const tip: P = [px - dx * 22, py - dy * 22], back: P = [tip[0] - dx * 9, tip[1] - dy * 9];
-  const f = (n: number) => n.toFixed(1);
-  const arrow = `M${f(back[0] + nx * 5)} ${f(back[1] + ny * 5)} L${f(tip[0])} ${f(tip[1])} L${f(back[0] - nx * 5)} ${f(back[1] - ny * 5)}`;
-  return { end, arrow, f };
-};
+const camData = (cam: Cam) => JSON.stringify(cam);
 ---
 <figure class="case-media orbit-map" data-orbit-map data-zones="shade">
   <div class="orbit-frame">
-    {layouts.map((l) => { const g = geo(l); return (
-      <svg class={l.cls} viewBox={l.box} role="img" aria-label={alt}>
-        <ellipse class="o-orbit" cx={l.orbit.cx} cy={l.orbit.cy} rx={l.orbit.rx} ry={l.orbit.ry} transform={`rotate(${l.orbit.rot} ${l.orbit.cx} ${l.orbit.cy})`} />
-        <ellipse class="o-home" cx={l.home.cx} cy={l.home.cy} rx={l.home.rx} ry={l.home.ry} transform={`rotate(${l.home.rot} ${l.home.cx} ${l.home.cy})`} />
-        <text class="o-zone z-in" x={l.outIn[0]} y={l.outIn[1]} text-anchor="middle">{outside}</text>
-        <text class="o-zone z-in" x={l.zoneIn[0]} y={l.zoneIn[1]} text-anchor="middle">{zone}</text>
-        <text class="o-zone z-on" x={l.outOn[0]} y={l.outOn[1]} text-anchor="middle">{outside}</text>
-        <text class="o-zone z-on" x={l.zoneOn[0]} y={l.zoneOn[1]} text-anchor="middle">{zone}</text>
-        <line class="o-line" x1={l.mac[0]} y1={l.mac[1]} x2={g.f(g.end[0])} y2={g.f(g.end[1])} />
-        <path class="o-arrow" d={g.arrow} />
-        <text class="o-link" x={l.link.x} y={l.link.y} text-anchor={l.link.anchor} transform={l.link.rot ? `rotate(${l.link.rot} ${l.link.x} ${l.link.y})` : undefined}>{link}</text>
-        <circle class="o-solid" cx={l.pc[0]} cy={l.pc[1]} r="10" />
-        <circle class="o-ring" cx={l.laptop[0]} cy={l.laptop[1]} r="7" />
-        <text class="o-name" x={l.pcLabel.x} y={l.pcLabel.y} text-anchor="middle">{pc[0]}</text>
-        <text class="o-role" x={l.pcLabel.x} y={l.pcLabel.y + 20} text-anchor="middle">{pc[1]}</text>
-        <text class="o-name" x={l.laptopLabel.x} y={l.laptopLabel.y} text-anchor={l.laptopLabel.anchor}>{laptop[0]}</text>
-        {l.laptopLabel.lines.map((line, i) => <text class="o-role" x={l.laptopLabel.x} y={l.laptopLabel.y + 20 + i * 18} text-anchor={l.laptopLabel.anchor}>{line}</text>)}
-        <circle class="o-ring" cx={l.mac[0]} cy={l.mac[1]} r="7" />
-        <text class="o-name" x={l.macLabel.x} y={l.macLabel.y} text-anchor={l.macLabel.anchor}>{mac[0]}</text>
-        <text class="o-role" x={l.macLabel.x} y={l.macLabel.y + 18} text-anchor={l.macLabel.anchor}>{mac[1]}</text>
-        <circle class="o-trail" r="4" cx={l.mac[0]} cy={l.mac[1]} />
-        <circle class="o-trail" r="3.2" cx={l.mac[0]} cy={l.mac[1]} />
-        <circle class="o-trail" r="2.4" cx={l.mac[0]} cy={l.mac[1]} />
-        <circle class="o-mover rest" r="4.5" cx={l.mac[0]} cy={l.mac[1]} data-from={l.mac.join(",")} data-to={l.pc.join(",")} />
+    {layouts.map((L) => (
+      <svg class={L.cls} viewBox={L.box} role="img" aria-label={alt} data-cam={camData(L.cam)} data-base={JSON.stringify({ C, ...base })}>
+        <g class="o-scene" transform={matrix(L.cam)}>
+          <ellipse class="o-orbit" cx={orbit.cx} cy={orbit.cy} rx={orbit.rx} ry={orbit.ry} transform={`rotate(${rot} ${C[0]} ${C[1]})`} vector-effect="non-scaling-stroke" />
+          <ellipse class="o-home" cx={home.cx} cy={home.cy} rx={home.rx} ry={home.ry} transform={`rotate(${rot} ${C[0]} ${C[1]})`} vector-effect="non-scaling-stroke" />
+        </g>
+        <line class="o-line" x1={f(L.n.mac[0])} y1={f(L.n.mac[1])} x2={f(L.l.end[0])} y2={f(L.l.end[1])} />
+        <path class="o-arrow" d={L.l.arrow} />
+        <circle class="o-solid" data-node="pc" cx={f(L.n.pc[0])} cy={f(L.n.pc[1])} r="10" />
+        <circle class="o-ring" data-node="laptop" cx={f(L.n.laptop[0])} cy={f(L.n.laptop[1])} r="7" />
+        <circle class="o-ring" data-node="mac" cx={f(L.n.mac[0])} cy={f(L.n.mac[1])} r="7" />
+        <g class="o-labels">
+          {L.labels.map((t) => <text class={t.cls} x={f(t.x)} y={f(t.y)} text-anchor={t.anchor} transform={t.rot ? `rotate(${t.rot} ${f(t.x)} ${f(t.y)})` : undefined}>{t.text}</text>)}
+        </g>
+        <circle class="o-trail" r="4" cx={f(L.n.mac[0])} cy={f(L.n.mac[1])} />
+        <circle class="o-trail" r="3.2" cx={f(L.n.mac[0])} cy={f(L.n.mac[1])} />
+        <circle class="o-trail" r="2.4" cx={f(L.n.mac[0])} cy={f(L.n.mac[1])} />
+        <circle class="o-mover rest" r="4.5" cx={f(L.n.mac[0])} cy={f(L.n.mac[1])} data-from={`${f(L.n.mac[0])},${f(L.n.mac[1])}`} data-to={`${f(L.n.pc[0])},${f(L.n.pc[1])}`} />
       </svg>
-    ); })}
+    ))}
   </div>
   <figcaption>{caption}</figcaption>
 </figure>

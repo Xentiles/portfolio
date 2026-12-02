@@ -326,19 +326,20 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .flow li { display: flex; align-items: center; gap: 8px; }
 .flow li span { padding: 8px 12px; border: 1px solid var(--ink-soft); border-radius: 6px; background: var(--surface); font: 500 13px/18px var(--font-ui); }
 .flow li:not(:last-child)::after { content: "→"; opacity: .6; font: 400 14px/1 var(--font-ui); }
-/* Home-lab map: inline SVG in the page ink. The wide drawing shows above 560px, the tall one below.
-   Zones: "shade" fills the home network softly and names both areas inside them; "ring" draws the
-   home network as a dashed ring and names each area on its own boundary. */
+/* On phones the flow reads top to bottom, so no arrow is left hanging at the end of a wrapped row. */
+@media (max-width: 560px) { .flow { flex-direction: column; align-items: flex-start; gap: 4px; } .flow li { flex-direction: column; align-items: flex-start; gap: 4px; } .flow li:not(:last-child)::after { content: "↓"; padding-left: 14px; } }
+/* Home-lab map: inline SVG in the page ink. The side view shows above 560px, the higher camera below.
+   Zones: "shade" fills the home network softly; "ring" draws it as a dashed ring. */
 .orbit-frame { border: 1px solid var(--ink-soft); border-radius: 10px; background: var(--surface); padding: clamp(12px, 3vw, 28px); }
 .orbit-map svg { display: block; width: 100%; height: auto; overflow: visible; }
-.orbit-tall { display: none !important; max-width: 400px; margin-inline: auto; }
+.orbit-tall { display: none !important; max-width: 420px; margin-inline: auto; }
+.orbit-map .o-labels { transition: opacity 600ms ease; }
+.orbit-map .o-labels.settling { opacity: 0; transition: none; }
 @media (max-width: 560px) { .orbit-wide { display: none !important; } .orbit-tall { display: block !important; } }
 .orbit-map .o-orbit { fill: none; stroke: var(--ink); stroke-opacity: .28; stroke-width: 1.2; }
 .orbit-map .o-home { fill: var(--ink-wash); stroke: var(--ink); stroke-opacity: .32; stroke-width: 1; }
 .orbit-map[data-zones="ring"] .o-home { fill: none; stroke-opacity: .5; stroke-dasharray: 3 5; }
-.orbit-map[data-zones="shade"] .z-on, .orbit-map[data-zones="ring"] .z-in { display: none; }
 .orbit-map[data-zones="ring"] .o-name, .orbit-map[data-zones="ring"] .o-role { paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
-.orbit-map .z-on { paint-order: stroke; stroke: var(--surface); stroke-width: 7px; stroke-linejoin: round; }
 .orbit-map .o-line { stroke: var(--ink); stroke-opacity: .55; stroke-width: 1.2; }
 .orbit-map .o-arrow { fill: none; stroke: var(--ink); stroke-opacity: .8; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .orbit-map .o-ring { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }

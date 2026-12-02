@@ -866,50 +866,87 @@ float fineAt(vec2 pixel, float t){
   addEventListener("focus", wake);
 
   /* ---------- Home-lab map ---------- */
-  // Every few seconds while the map is in view, the orange dot leaves the MacBook, travels to the home PC
-  // (transit easing) with a short fading trail, and the PC answers with a small arrive spring. Between runs
-  // the dot rests in ink inside the MacBook ring. Reduced motion or pause keeps it at rest.
+  // One solar system, one camera. On phones the map starts from the desktop's side view and the camera
+  // tilts up into place (transit easing) the first time it comes into view; then the labels settle in.
+  // After that, every few seconds while the map is in view, the orange dot leaves the MacBook, travels to
+  // the home PC with a short fading trail, and the PC answers with a small arrive spring. Between runs the
+  // dot rests in ink inside the MacBook ring. Reduced motion or pause keeps everything at rest.
   { const map = document.querySelector("[data-orbit-map]");
     if (map && "IntersectionObserver" in window) {
-      const svgs = [...map.querySelectorAll("svg")].map(svg => {
-        const m = svg.querySelector(".o-mover"), [a, b] = [m.dataset.from, m.dataset.to].map(v => v.split(",").map(Number));
-        return { m, a, b, trail: [...svg.querySelectorAll(".o-trail")], pc: svg.querySelector(".o-solid") };
-      });
       const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      const at = (s, k) => [s.a[0] + (s.b[0] - s.a[0]) * k, s.a[1] + (s.b[1] - s.a[1]) * k];
       const place = (el, [x, y]) => { el.setAttribute("cx", x.toFixed(1)); el.setAttribute("cy", y.toFixed(1)); };
       const still = () => reduce || paused;
+      const svgs = [...map.querySelectorAll("svg")].map(svg => {
+        const m = svg.querySelector(".o-mover"), [a, b] = [m.dataset.from, m.dataset.to].map(v => v.split(",").map(Number));
+        return { svg, m, a, b, trail: [...svg.querySelectorAll(".o-trail")], pc: svg.querySelector(".o-solid"), cam: JSON.parse(svg.dataset.cam), base: JSON.parse(svg.dataset.base), ready: !svg.classList.contains("orbit-tall") };
+      });
+      const shown = s => s.svg.getBoundingClientRect().width > 0;
+      // Point the camera: move the orbits by matrix, and redraw the nodes, line and arrowhead at true size.
+      const aim = (s, cam) => {
+        const B = s.base, C = B.C, v = p => [cam.c[0] + cam.k * (p[0] - C[0]), cam.c[1] + cam.k * cam.t * (p[1] - C[1])];
+        s.svg.querySelector(".o-scene").setAttribute("transform", `matrix(${cam.k} 0 0 ${cam.k * cam.t} ${cam.c[0] - cam.k * C[0]} ${cam.c[1] - cam.k * cam.t * C[1]})`);
+        const mac = v(B.mac), pc = v(B.pc), lap = v(B.laptop);
+        place(s.svg.querySelector('[data-node="mac"]'), mac); place(s.pc, pc); place(s.svg.querySelector('[data-node="laptop"]'), lap);
+        const len = Math.hypot(pc[0] - mac[0], pc[1] - mac[1]), dx = (pc[0] - mac[0]) / len, dy = (pc[1] - mac[1]) / len, nx = -dy, ny = dx;
+        const line = s.svg.querySelector(".o-line"); line.setAttribute("x1", mac[0]); line.setAttribute("y1", mac[1]); line.setAttribute("x2", pc[0] - dx * 13); line.setAttribute("y2", pc[1] - dy * 13);
+        const tip = [pc[0] - dx * 22, pc[1] - dy * 22], bk = [tip[0] - dx * 9, tip[1] - dy * 9];
+        s.svg.querySelector(".o-arrow").setAttribute("d", `M${bk[0] + nx * 5} ${bk[1] + ny * 5} L${tip[0]} ${tip[1]} L${bk[0] - nx * 5} ${bk[1] - ny * 5}`);
+        place(s.m, mac); s.trail.forEach(t => place(t, mac));
+      };
+      const tilt = s => new Promise(done => {
+        const box = s.svg.viewBox.baseVal, end = s.cam, start = { k: box.width / 720, t: 1, c: end.c }, labels = s.svg.querySelector(".o-labels");
+        labels.classList.add("settling"); aim(s, start);
+        const t0 = performance.now(), dur = 1400;
+        const step = now => {
+          const p = still() ? 1 : ease(Math.min(1, (now - t0) / dur));
+          aim(s, { k: start.k + (end.k - start.k) * p, t: start.t + (end.t - start.t) * p, c: end.c });
+          if (p < 1) { requestAnimationFrame(step); return; }
+          labels.classList.remove("settling"); s.ready = true; setTimeout(done, 500);
+        };
+        requestAnimationFrame(step);
+      });
       const rest = () => svgs.forEach(s => { place(s.m, s.a); s.m.classList.add("rest"); s.m.style.opacity = ""; s.trail.forEach(t => t.style.opacity = 0); });
-      let inView = false, running = false, timer = 0;
+      let inView = false, running = false, timer = 0, tilting = false;
       const every = () => +(map.dataset.every || 6000);
       const run = () => {
         timer = 0;
         if (!inView || still()) { rest(); return; }
+        const live = svgs.filter(s => s.ready);
         running = true;
-        svgs.forEach(s => s.m.classList.remove("rest"));
+        live.forEach(s => s.m.classList.remove("rest"));
         const t0 = performance.now(), dur = 1500, lag = [0.05, 0.1, 0.15], fade = [.5, .3, .15];
+        const at = (s, k) => [s.a[0] + (s.b[0] - s.a[0]) * k, s.a[1] + (s.b[1] - s.a[1]) * k];
         const step = now => {
           const t = Math.min(1, (now - t0) / dur);
           if (still()) { running = false; rest(); return; }
-          svgs.forEach(s => {
+          live.forEach(s => {
             place(s.m, at(s, ease(t)));
-            s.trail.forEach((el, i) => { const k = Math.max(0, t - lag[i]); place(el, at(s, ease(k))); el.style.opacity = t > 0 && t < 1 ? fade[i] * Math.min(1, t / lag[i]) : 0; });
+            s.trail.forEach((el, i) => { place(el, at(s, ease(Math.max(0, t - lag[i])))); el.style.opacity = t > 0 && t < 1 ? fade[i] * Math.min(1, t / lag[i]) : 0; });
           });
           if (t < 1) { requestAnimationFrame(step); return; }
           // Arrive: the dot sinks into the PC, which answers with a small spring, then it waits at home.
-          svgs.forEach(s => { s.m.style.opacity = 0; s.pc.classList.remove("arrive"); void s.pc.getBBox(); s.pc.classList.add("arrive"); });
+          live.forEach(s => { s.m.style.opacity = 0; s.pc.classList.remove("arrive"); void s.pc.getBBox(); s.pc.classList.add("arrive"); });
           setTimeout(() => { rest(); running = false; if (inView && !still()) timer = setTimeout(run, every() - dur); }, 700);
         };
         requestAnimationFrame(step);
       };
+      const begin = async () => {
+        const pending = svgs.filter(s => !s.ready && shown(s));
+        if (pending.length && !still()) { tilting = true; await Promise.all(pending.map(tilt)); tilting = false; }
+        svgs.forEach(s => { if (!s.ready && (still() || !shown(s))) s.ready = still(); });
+        if (inView && !running && !timer) timer = setTimeout(run, 300);
+      };
+      if (still()) svgs.forEach(s => s.ready = true);
       rest();
       new IntersectionObserver(es => {
         inView = es.some(e => e.isIntersecting);
-        if (inView && !running && !timer) timer = setTimeout(run, 400);
+        if (inView && !running && !timer && !tilting) begin();
         if (!inView && timer) { clearTimeout(timer); timer = 0; }
       }, { threshold: 0.4 }).observe(map.querySelector(".orbit-frame"));
+      // Crossing the phone breakpoint while reading tilts the camera for the newly shown view.
+      matchMedia("(max-width: 560px)").addEventListener("change", () => { if (inView && !tilting && !running) { clearTimeout(timer); timer = 0; begin(); } });
       // Pressing play again restarts the loop if the map is on screen.
-      if (pauseBtn) pauseBtn.addEventListener("click", () => { if (inView && !running && !timer && !still()) timer = setTimeout(run, 400); });
+      if (pauseBtn) pauseBtn.addEventListener("click", () => { if (inView && !running && !timer && !tilting && !still()) begin(); });
     } }
 
   primeOrbit();
