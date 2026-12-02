@@ -106,15 +106,22 @@
   }
   function clearBloom(el) { el.style.webkitMaskImage = el.style.maskImage = ""; el.style.webkitMaskSize = el.style.maskSize = ""; }
   const motionOn = () => !reduce;
+  let inkGo = true; // false while a view transition is getting ready
 
   // Content soaks in like ink while it rises with a spring.
-  function bloomIn(el, delay = 0, dur = 640) {
+  function bloomIn(el, delay = 0, dur = 640, rise = true) {
     if (!motionOn()) { clearBloom(el); return Promise.resolve(); }
     setBloom(el, 0);
-    el.animate([{ transform: "translateY(14px)" }, { transform: "translateY(0)" }], { duration: 1200, delay, easing: easeSpring, fill: "backwards" });
+    if (rise) el.animate([{ transform: "translateY(14px)" }, { transform: "translateY(0)" }], { duration: 1200, delay, easing: easeSpring, fill: "backwards" });
     return new Promise(res => {
-      const t0 = performance.now() + delay;
+      // The clock starts at the first frame actually drawn (after a view transition, the frame it starts on), so a
+      // busy start-up doesn't eat the beginning of the soak.
+      // A long stall (a slow first frame) pauses the soak instead of skipping ahead.
+      let t0 = null, last = 0;
       const step = now => {
+        if (t0 === null) { if (!inkGo) { requestAnimationFrame(step); return; } t0 = now + delay; }
+        if (last && now - last > 100) t0 += now - last - 16;
+        last = now;
         const t = (now - t0) / dur;
         if (t < 0) { requestAnimationFrame(step); return; }
         if (t >= 1) { clearBloom(el); res(); return; }
@@ -122,6 +129,14 @@
       };
       requestAnimationFrame(step);
     });
+  }
+  // The title that travels between pages carries a warm ember in its ink and cools to plain ink as it lands:
+  // orange only on moving things.
+  function ember(el, dur = 900) {
+    if (!motionOn()) return;
+    const ink = getComputedStyle(el).color, warm = getComputedStyle(root).getPropertyValue("--accent").trim();
+    if (!warm) return;
+    el.animate([{ color: `color-mix(in srgb, ${warm} 85%, ${ink})` }, { color: ink }], { duration: dur, easing: "cubic-bezier(.55, 0, 1, .45)" });
   }
   function drainOut(el, dur = 520) {
     return new Promise(res => {
@@ -135,9 +150,37 @@
       requestAnimationFrame(step);
     });
   }
-  function bloomAll(scope, base = 0) {
+  // Every element inks in, in reading order. A row's title inks on its own, a beat ahead of its row, so it leads
+  // and never escapes the ink while it travels: a title gliding between pages is drawn apart from its row, and only
+  // its own mask goes with it. The title that travels (glide) starts first and slower, with the ember.
+  const TITLE_LEAD = 150;
+  function bloomAll(scope, base = 0, glide = new Set()) {
     const els = [...scope.querySelectorAll("[data-ink]")];
-    return Promise.all(els.map((el, i) => bloomIn(el, base + i * 65)));
+    // The stagger starts at the first element on screen, so a page restored part-way down (going back) doesn't make
+    // the visible content wait for everything above it. Anything above the screen starts with the first. The bar
+    // stays on screen, so it doesn't count.
+    const first = Math.max(0, els.findIndex(el => !el.closest(".bar") && el.getBoundingClientRect().bottom > 0));
+    return Promise.all(els.map((el, i) => {
+      const d = base + Math.max(0, i - first) * 65;
+      if (glide.has(el)) { ember(el); return bloomIn(el, 0, 900, false); }
+      const title = el.querySelector("[data-ink-title]");
+      if (!title) return bloomIn(el, d);
+      const parts = [...el.querySelectorAll(".row-meta, .row-body > *")].filter(p => p !== title);
+      const lead = glide.has(title) ? (ember(title), bloomIn(title, 0, 900, false)) : bloomIn(title, Math.max(0, d - TITLE_LEAD), 900);
+      return Promise.all([lead, ...parts.map(p => bloomIn(p, d))]);
+    }));
+  }
+  // Which titles travel: the page being left notes its title names, and the arriving page finds the same names.
+  addEventListener("pageswap", e => {
+    if (!e.viewTransition) return;
+    const names = [...document.querySelectorAll(".case h1, [data-ink-title]")].map(n => getComputedStyle(n).viewTransitionName).filter(n => n && n !== "none");
+    try { sessionStorage.setItem("ink-glide", JSON.stringify(names)); } catch (err) {}
+  });
+  function travellers() {
+    let names = [];
+    try { if (root.dataset.revealed === "vt") names = JSON.parse(sessionStorage.getItem("ink-glide") || "[]"); sessionStorage.removeItem("ink-glide"); } catch (err) {}
+    if (!Array.isArray(names) || !names.length) return new Set();
+    return new Set([...document.querySelectorAll(".case h1, [data-ink-title]")].filter(n => names.includes(getComputedStyle(n).viewTransitionName)));
   }
 
   addEventListener("scroll", () => { if (paused) draw(); }, { passive: true });
@@ -959,11 +1002,16 @@ float fineAt(vec2 pixel, float t){
   { let started = false;
     const enter = () => {
       if (started) return; started = true;
-      bloomAll(document.querySelector(".page"), 150);
+      // Arriving at a section link (#ops), land there before the first frame, so the page doesn't show the top and
+      // then jump, and the ink starts with what is on screen.
+      try { const tgt = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (tgt && scrollY < 1) tgt.scrollIntoView({ block: "start", behavior: "instant" }); } catch (err) {}
+      const vt = window.inkVT;
+      if (vt && vt.ready) { inkGo = false; const go = () => { inkGo = true; }; vt.ready.then(go, go); setTimeout(go, 1500); }
+      bloomAll(document.querySelector(".page"), 150, travellers());
       root.classList.remove("ink-pending");
     };
     if (root.dataset.revealed || !("onpagereveal" in window)) enter();
-    else { addEventListener("pagereveal", e => { root.dataset.revealed = e.viewTransition ? "vt" : "1"; enter(); }, { once: true }); setTimeout(enter, 1000); } }
+    else { addEventListener("pagereveal", e => { root.dataset.revealed = e.viewTransition ? "vt" : "1"; window.inkVT = e.viewTransition || null; enter(); }, { once: true }); setTimeout(enter, 1000); } }
 })();
 
   // Show the frosted band only once the page has scrolled under the bar.

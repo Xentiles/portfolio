@@ -306,10 +306,10 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .back:hover { opacity: 1; }
 .case-head { display: grid; gap: 16px; }
 .case h1 { margin: 0; font: 700 clamp(36px, 6vw, 60px)/1.08 var(--font-display); letter-spacing: -.01em; text-wrap: balance; }
-/* The ink bloom masks each element to its own box, and these tight line heights let accents and the tails of g, y, j
-   reach past it, so they were cut off until the bloom finished. A little padding, cancelled by an equal negative margin,
-   gives the glyphs room inside the box without moving anything. */
-.hero h1, .case h1 { padding-block: .2em; margin-block: -.2em; }
+/* The ink bloom masks each element to its own box, and the tight line heights of headings let accents and the tails of
+   p, g, y, j reach past it, so they were cut off until the bloom finished. A little padding, cancelled by an equal
+   negative margin, gives the glyphs room inside the box without moving anything. Every heading the bloom masks gets it. */
+.hero h1, .case h1, :is(h2, h3)[data-ink], .row [data-ink-title] { padding-block: .2em; margin-block: -.2em; }
 .case-lead { margin: 0; font: 400 clamp(18px, 2vw, 21px)/1.6 var(--font-body); }
 .notice { margin: 0; padding: 14px 16px; border: 1px solid var(--ink-soft); border-radius: 8px; background: var(--surface); font: 400 15px/1.55 var(--font-body); }
 .case-media { margin: 0; display: grid; gap: 10px; }
@@ -369,6 +369,13 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 
 /* Card to case study: the project title glides into the page heading (cross-document View Transitions). */
 @view-transition { navigation: auto; }
+/* Titles travel between pages. The old title leaves before the new one arrives, so two sizes of the same words are
+   never on screen together; the group's own move carries the place and size between them. */
+.case h1, .work-item h3 { view-transition-class: title; }
+::view-transition-old(*.title) { animation: 220ms var(--transit) both ink-title-out; }
+::view-transition-new(*.title) { animation: 300ms var(--transit) 200ms both ink-title-in; }
+@keyframes ink-title-out { to { opacity: 0; } }
+@keyframes ink-title-in { from { opacity: 0; } }
 /* Until the script starts the bloom, content waits unseen, so no finished frame flashes before the ink soaks in,
    whether the page loads fresh or arrives through a view transition. */
 .ink-pending [data-ink] { visibility: hidden; }
