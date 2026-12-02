@@ -30,13 +30,35 @@ const principles = new Intl.ListFormat(lang, { type: "conjunction" }).format(
     </li>
     {h.work.cards.map((c) => (
       <li class="row work-item" data-ink>
-        <a href={slugs[c.key as "feedback" | "notchq"]}>
+        <a href={slugs[c.key as keyof typeof slugs]}>
           <span class="row-meta">{c.kind}</span>
           <span class="row-body">
             <h3 style={`view-transition-name: wt-${c.key}`}>{c.title}</h3>
             <span class="row-text">{c.text}</span>
             <span class="row-note">{c.proof}</span>
             <span class="more">{c.cta}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<section class="sec" id="ops" aria-labelledby="ops-h">
+  <header class="sec-head">
+    <h2 id="ops-h" data-ink>{h.ops.title}</h2>
+    <p class="lead" data-ink>{h.ops.lead}</p>
+  </header>
+  <ol class="rows work-list">
+    {h.ops.rows.map((r) => (
+      <li class="row work-item" data-ink>
+        <a href={slugs[r.key as keyof typeof slugs]}>
+          <span class="row-meta">{r.kind}</span>
+          <span class="row-body">
+            <h3 style={`view-transition-name: wt-${r.key}`}>{r.title}</h3>
+            <span class="row-text">{r.text}</span>
+            <span class="row-note">{r.note}</span>
+            <span class="more">{r.cta}</span>
           </span>
         </a>
       </li>

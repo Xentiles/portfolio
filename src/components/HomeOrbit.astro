@@ -1,0 +1,60 @@
+---
+// The home-lab map: the home network sits inside an orbit and the MacBook travels it, reaching the
+// home PC over SSH. Drawn inline so the ink follows the Carbon and Magnesium themes. A wide drawing
+// serves larger screens and a tall one serves phones, so the labels never shrink below reading size.
+// The orange dot travels once from the MacBook to the PC when the map scrolls into view (ink.js),
+// then rests in ink. Without scripts, or with reduced motion, it starts at rest on the PC.
+interface Props { zone: string; pc: [string, string]; laptop: [string, string]; mac: [string, string]; link: string; alt: string; caption: string }
+const { zone, pc, laptop, mac, link, alt, caption } = Astro.props;
+// Tall layout: long roles break into two lines at the word nearest the middle.
+const split = (s: string): string[] => {
+  if (s.length <= 20) return [s];
+  const words = s.split(" ");
+  let best = 1, bestGap = Infinity;
+  for (let i = 1; i < words.length; i++) { const gap = Math.abs(words.slice(0, i).join(" ").length - words.slice(i).join(" ").length); if (gap < bestGap) { best = i; bestGap = gap; } }
+  return [words.slice(0, best).join(" "), words.slice(best).join(" ")];
+};
+---
+<figure class="case-media orbit-map" data-orbit-map>
+  <div class="orbit-frame">
+    <svg class="orbit-wide" viewBox="0 0 720 320" role="img" aria-label={alt}>
+      <g transform="rotate(-8 360 170)">
+        <ellipse cx="360" cy="170" rx="310" ry="118" class="o-soft" />
+        <ellipse cx="350" cy="172" rx="168" ry="60" class="o-soft o-dash" />
+      </g>
+      <text class="o-zone" x="350" y="136" text-anchor="middle">{zone}</text>
+      <line class="o-line" x1="565" y1="57" x2="311" y2="173" />
+      <text class="o-link" x="466" y="91" text-anchor="middle" transform="rotate(-24.5 466 91)">{link}</text>
+      <circle class="o-solid" cx="300" cy="178" r="10" />
+      <circle class="o-ring" cx="420" cy="166" r="7" />
+      <text class="o-name" x="300" y="214" text-anchor="middle">{pc[0]}</text>
+      <text class="o-role" x="300" y="234" text-anchor="middle">{pc[1]}</text>
+      <text class="o-name" x="436" y="196" text-anchor="start">{laptop[0]}</text>
+      <text class="o-role" x="436" y="216" text-anchor="start">{laptop[1]}</text>
+      <circle class="o-ring" cx="565" cy="57" r="7" />
+      <text class="o-name" x="565" y="22" text-anchor="middle">{mac[0]}</text>
+      <text class="o-role" x="565" y="40" text-anchor="middle">{mac[1]}</text>
+      <circle class="o-mover rest" r="5.5" cx="318.2" cy="169.7" data-from="565,57" data-to="318.2,169.7" />
+    </svg>
+    <svg class="orbit-tall" viewBox="0 0 360 470" role="img" aria-label={alt}>
+      <g transform="rotate(-8 180 250)">
+        <ellipse cx="180" cy="250" rx="150" ry="205" class="o-soft" />
+      </g>
+      <ellipse cx="188" cy="318" rx="134" ry="86" class="o-soft o-dash" />
+      <text class="o-zone" x="244" y="262" text-anchor="middle">{zone}</text>
+      <line class="o-line" x1="202" y1="58" x2="116" y2="300" />
+      <text class="o-link" x="176" y="176" text-anchor="start">{link}</text>
+      <circle class="o-solid" cx="112" cy="312" r="10" />
+      <circle class="o-ring" cx="264" cy="300" r="7" />
+      <text class="o-name" x="112" y="346" text-anchor="middle">{pc[0]}</text>
+      <text class="o-role" x="112" y="366" text-anchor="middle">{pc[1]}</text>
+      <text class="o-name" x="264" y="332" text-anchor="middle">{laptop[0]}</text>
+      {split(laptop[1]).map((line, i) => <text class="o-role" x="264" y={352 + i * 18} text-anchor="middle">{line}</text>)}
+      <circle class="o-ring" cx="202" cy="58" r="7" />
+      <text class="o-name" x="202" y="22" text-anchor="middle">{mac[0]}</text>
+      <text class="o-role" x="202" y="40" text-anchor="middle">{mac[1]}</text>
+      <circle class="o-mover rest" r="5.5" cx="118.7" cy="293.2" data-from="202,58" data-to="118.7,293.2" />
+    </svg>
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>

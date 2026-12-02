@@ -1,11 +1,11 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import CaseStudy from "../../../components/CaseStudy.astro";
-import { work } from "../../../i18n/work";
+import { work, type CaseStudyKey } from "../../../i18n/work";
 import { workSlugs } from "../../../i18n/home";
 import { langs, homePath, type Lang } from "../../../i18n/strings";
 const lang: Lang = "sv";
-type Key = "inspection" | "feedback" | "notchq";
+type Key = CaseStudyKey;
 
 export function getStaticPaths() {
   const lang = "sv";

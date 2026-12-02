@@ -2,9 +2,9 @@
 import type { Lang } from "./strings";
 
 export const workSlugs = {
-  en: { inspection: "/work/building-inspection/", feedback: "/work/feedback-intelligence/", notchq: "/work/notchq/" },
-  sv: { inspection: "/sv/arbete/byggnadsinspektion/", feedback: "/sv/arbete/feedback-intelligence/", notchq: "/sv/arbete/notchq/" },
-  hu: { inspection: "/hu/munkak/epuletvizsgalat/", feedback: "/hu/munkak/feedback-intelligence/", notchq: "/hu/munkak/notchq/" },
+  en: { inspection: "/work/building-inspection/", feedback: "/work/feedback-intelligence/", notchq: "/work/notchq/", homelab: "/work/home-lab/" },
+  sv: { inspection: "/sv/arbete/byggnadsinspektion/", feedback: "/sv/arbete/feedback-intelligence/", notchq: "/sv/arbete/notchq/", homelab: "/sv/arbete/hemmalabb/" },
+  hu: { inspection: "/hu/munkak/epuletvizsgalat/", feedback: "/hu/munkak/feedback-intelligence/", notchq: "/hu/munkak/notchq/", homelab: "/hu/munkak/otthoni-labor/" },
 } as const;
 
 export const home = {
@@ -24,6 +24,13 @@ export const home = {
       cards: [
         { key: "feedback", kind: "Local web app, v0.2.0", title: "Feedback Intelligence", text: "A local workbench that imports reviews and comments, classifies them with keyword rules or connected AI, and keeps every decision traceable to its evidence.", proof: "A 10,000-record run survived a worker restart with every export counted.", cta: "Read the case study" },
         { key: "notchq", kind: "Native macOS app, beta", title: "NotchQ", text: "A Swift and AppKit utility that shows your remaining Codex and Claude allowance beside the Mac's camera notch, with reset times and how fresh each reading is.", proof: "Signed in-app updates, sleep and wake recovery, fixture tests.", cta: "Read the case study" },
+      ],
+    },
+    ops: {
+      title: "Keeping systems running.",
+      lead: "Infrastructure I run myself, grown from game servers into the lab behind my AI work.",
+      rows: [
+        { key: "homelab", kind: "Personal infrastructure, ongoing", title: "Home lab", text: "It began with hosting game servers more than ten years ago. Today my MacBook sends work over Tailscale and SSH to a home PC that runs my AI agents, and an HP laptop handles files and small local models.", note: "Heavy agent jobs go to the PC over Tailscale, and every pipeline reports back, over SSH or as a Discord message when a step finishes.", cta: "Read the case study" },
       ],
     },
     method: {
@@ -90,6 +97,13 @@ export const home = {
         { key: "notchq", kind: "Inbyggd macOS-app, beta", title: "NotchQ", text: "Ett verktyg i Swift och AppKit som visar hur mycket Codex- och Claude-användning du har kvar, bredvid kamerahacket på din Mac, med återställningstider och hur färsk varje avläsning är.", proof: "Signerade uppdateringar i appen, återhämtning efter vila, fixturtester.", cta: "Läs fallstudien" },
       ],
     },
+    ops: {
+      title: "Att hålla system igång.",
+      lead: "Infrastruktur jag driver själv, som har vuxit från spelservrar till labbet bakom mitt AI-arbete.",
+      rows: [
+        { key: "homelab", kind: "Egen infrastruktur, pågående", title: "Hemmalabb", text: "Det började med att jag hostade spelservrar för mer än tio år sedan. I dag skickar min MacBook jobb via Tailscale och SSH till en dator hemma som kör mina AI-agenter, och en HP-laptop sköter filer och små lokala modeller.", note: "Tunga agentjobb går till datorn via Tailscale, och varje pipeline rapporterar tillbaka, via SSH eller som ett Discordmeddelande när ett steg är klart.", cta: "Läs fallstudien" },
+      ],
+    },
     method: {
       title: "Avgränsa, planera, gränssnitt och tester, bygg, verifiera.",
       lead: "Jag använder Codex, Claude och lokala modeller för att utforska och snabba upp arbetet. Jag är själv med hela vägen: jag styr uppgifterna, läser varje ändring, felsöker och står för besluten. Genererad kod är ett utkast tills testerna och jag är överens.",
@@ -152,6 +166,13 @@ export const home = {
       cards: [
         { key: "feedback", kind: "Helyi webalkalmazás, v0.2.0", title: "Feedback Intelligence", text: "Helyi munkafelület, amely értékeléseket és hozzászólásokat importál, kulcsszavas szabályokkal vagy csatlakoztatott MI-vel osztályozza őket, és minden döntést visszavezethetővé tesz a bizonyítékáig.", proof: "Egy 10 000 rekordos futás túlélte a feldolgozó újraindítását, és minden export megvolt.", cta: "Esettanulmány" },
         { key: "notchq", kind: "Natív macOS-alkalmazás, béta", title: "NotchQ", text: "Swift és AppKit segédprogram, amely a Mac kameranyílása mellett mutatja a hátralévő Codex- és Claude-keretet, a visszaállás idejével és azzal, mennyire friss minden adat.", proof: "Aláírt alkalmazáson belüli frissítések, helyreállás alvás után, fixture-tesztek.", cta: "Esettanulmány" },
+      ],
+    },
+    ops: {
+      title: "Rendszerek üzemben tartása.",
+      lead: "Infrastruktúra, amelyet magam üzemeltetek: játékszerverekből nőtt ki belőle az MI-munkámat kiszolgáló labor.",
+      rows: [
+        { key: "homelab", kind: "Saját infrastruktúra, folyamatban", title: "Otthoni labor", text: "Több mint tíz éve játékszerverek üzemeltetésével kezdődött. Ma a MacBookom Tailscale-en és SSH-n keresztül küld munkát egy otthoni gépre, amely az MI-ágenseimet futtatja, a fájlokat és a kis helyi modelleket pedig egy HP laptop kezeli.", note: "A nehéz ágensfeladatok Tailscale-en át az otthoni gépre mennek, és minden folyamat visszajelez: SSH-n, vagy Discord-üzenetben, amikor egy lépés elkészül.", cta: "Esettanulmány" },
       ],
     },
     method: {

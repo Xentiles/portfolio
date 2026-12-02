@@ -7,10 +7,13 @@ type Block =
   | { type: "list"; items: string[] }
   | { type: "flow"; items: string[] }
   | { type: "cards"; items: [string, string][] }
-  | { type: "figure"; src: string; alt: string; caption: string };
+  | { type: "figure"; src: string; alt: string; caption: string }
+  // The home-lab map, drawn inline so it follows the theme. Each node is [name, role].
+  | { type: "orbit"; zone: string; pc: [string, string]; laptop: [string, string]; mac: [string, string]; link: string; alt: string; caption: string };
 export type Section = { title: string; blocks: Block[] };
+export type CaseStudyKey = "inspection" | "feedback" | "notchq" | "homelab";
 export type CaseStudy = {
-  key: "inspection" | "feedback" | "notchq";
+  key: CaseStudyKey;
   kind: string;
   title: string;
   lead: string;
@@ -116,6 +119,32 @@ const en: CaseStudy[] = [
     media: { mp4: "/media/notchq-demo.mp4", webm: "/media/notchq-demo.webm", poster: "/media/notchq-poster.jpg", alt: "NotchQ on a MacBook: two small percentages beside the notch for Codex and Claude Code, a menu with reset times, and the settings window.", caption: "The NotchQ launch clip. Readings are illustrative." },
     limits: { title: "What this does not prove yet", text: "Behaviour on Intel Macs and older macOS versions, which haven't been verified." },
   },
+  {
+    key: "homelab",
+    kind: "Personal infrastructure, ongoing",
+    title: "Home lab",
+    lead: "My AI work needs more computing power than a laptop has, and I'm not always at home. So I run a small lab: three machines on one private network, and I decide per task which one does the work. It grew out of more than ten years of hosting game servers.",
+    summary: "My home lab: a MacBook sends AI agent jobs over Tailscale and SSH to a home PC, and a laptop runs small local models. It grew out of hosting game servers.",
+    sections: [
+      { title: "What runs where", blocks: [
+        { type: "orbit", zone: "Home network", pc: ["Home PC", "AI agents, media server"], laptop: ["HP laptop", "Files and small local models"], mac: ["MacBook", "Interface, anywhere"], link: "SSH over Tailscale", alt: "The home network holds the home PC, which runs AI agents and a media server, and the HP laptop, which keeps files and runs small local models. The MacBook travels an orbit around it and reaches the home PC over SSH through Tailscale.", caption: "What runs where. Addresses, hostnames and services are left out on purpose." },
+        { type: "list", items: [
+          "MacBook: the interface. I work from it anywhere and send jobs to the other machines.",
+          "Home PC: AI agent workloads and heavier experiments, plus a media server and a few other personal servers.",
+          "HP laptop: files, and fast, small local models. The input goes in, the model runs, and the output comes straight back to whichever machine asked.",
+          "A private Tailscale network joins them, so I reach the PC over SSH from outside the home without opening ports to the internet.",
+        ] },
+      ] },
+      { title: "How work moves", blocks: [{ type: "p", text: "I decide per task what runs where. Light work stays on the MacBook, heavy agent jobs go to the PC, and small model calls go to the laptop. Every pipeline reports back, over SSH or as a Discord message when a step finishes, so I know a job worked without sitting in front of it." }] },
+      { title: "Where it started: game servers", blocks: [
+        { type: "flow", items: ["Port forwarding", "DDoS attacks", "A domain name", "Relays", "A private network"] },
+        { type: "p", text: "For more than ten years I've hosted servers for Minecraft, Rust, ARK: Survival Evolved, Unturned and Core Keeper. At first, players connected straight to my home connection through forwarded ports. Along the way I worked through players who couldn't connect, routing problems, and servers knocked offline when my Unturned, Minecraft and ARK servers were hit by DDoS attacks." },
+        { type: "p", text: "A home line can't absorb a large attack, so each step exposed less. A domain name gave players a stable address, so a server could move or sit behind a relay. Relays kept my home address out of sight, and later I combined these approaches. For the last couple of years I've used Tailscale instead of open ports, depending on how large the server is." },
+      ] },
+    ],
+    limits: { title: "Not built yet", text: "A NAS and a dedicated server are still plans. Addresses, hostnames and access details are left out on purpose." },
+    closing: "The game servers taught me to expose as little as possible. The lab is built around that lesson.",
+  },
 ];
 
 const sv: CaseStudy[] = [
@@ -210,6 +239,32 @@ const sv: CaseStudy[] = [
     media: { mp4: "/media/notchq-demo.mp4", webm: "/media/notchq-demo.webm", poster: "/media/notchq-poster.jpg", alt: "NotchQ på en MacBook: två små procenttal bredvid kameraskåran för Codex och Claude Code, en meny med återställningstider och inställningsfönstret.", caption: "NotchQ:s lanseringsklipp. Värdena är exempel." },
     limits: { title: "Det här är inte bevisat än", text: "Beteendet på Intel-Macar och äldre macOS-versioner, som inte har verifierats." },
   },
+  {
+    key: "homelab",
+    kind: "Egen infrastruktur, pågående",
+    title: "Hemmalabb",
+    lead: "Mitt AI-arbete kräver mer datorkraft än en laptop har, och jag är inte alltid hemma. Därför driver jag ett litet labb: tre datorer i ett privat nätverk, där jag för varje uppgift bestämmer vilken som gör jobbet. Det växte fram ur mer än tio år av att hosta spelservrar.",
+    summary: "Mitt hemmalabb: en MacBook skickar AI-agentjobb via Tailscale och SSH till en dator hemma, och en laptop kör små lokala modeller. Det växte ur mina spelservrar.",
+    sections: [
+      { title: "Vad som körs var", blocks: [
+        { type: "orbit", zone: "Hemnätverk", pc: ["Datorn hemma", "AI-agenter, mediaserver"], laptop: ["HP-laptop", "Filer och små lokala modeller"], mac: ["MacBook", "Gränssnitt, var som helst"], link: "SSH via Tailscale", alt: "Hemnätverket rymmer datorn hemma, som kör AI-agenter och en mediaserver, och HP-laptopen, som har filer och kör små lokala modeller. MacBooken rör sig i en bana runt det och når datorn hemma via SSH genom Tailscale.", caption: "Vad som körs var. Adresser, värdnamn och tjänster är utelämnade med avsikt." },
+        { type: "list", items: [
+          "MacBook: gränssnittet. Jag arbetar från den var som helst och skickar jobb till de andra datorerna.",
+          "Datorn hemma: AI-agenter och tyngre experiment, plus en mediaserver och några andra personliga servrar.",
+          "HP-laptopen: filer och snabba, små lokala modeller. Indata skickas dit, modellen körs och svaret går direkt tillbaka till den dator som frågade.",
+          "Ett privat Tailscale-nätverk binder ihop dem, så jag når datorn via SSH utanför hemmet utan att öppna portar mot internet.",
+        ] },
+      ] },
+      { title: "Hur jobben rör sig", blocks: [{ type: "p", text: "Jag bestämmer för varje uppgift var den körs. Lätt arbete stannar på MacBooken, tunga agentjobb går till datorn och små modellanrop till laptopen. Varje pipeline rapporterar tillbaka, via SSH eller som ett Discordmeddelande när ett steg är klart, så jag vet att ett jobb fungerade utan att sitta framför det." }] },
+      { title: "Där det började: spelservrar", blocks: [
+        { type: "flow", items: ["Portvidarebefordran", "DDoS-attacker", "Ett domännamn", "Reläer", "Ett privat nätverk"] },
+        { type: "p", text: "I mer än tio år har jag hostat servrar för Minecraft, Rust, ARK: Survival Evolved, Unturned och Core Keeper. I början anslöt spelarna direkt till min hemanslutning via vidarebefordrade portar. Längs vägen löste jag det när spelare inte kom in, routningsproblem och servrar som slogs ut när mina Unturned-, Minecraft- och ARK-servrar utsattes för DDoS-attacker." },
+        { type: "p", text: "En hemanslutning kan inte stå emot en stor attack, så varje steg exponerade mindre. Ett domännamn gav spelarna en stabil adress, så att servern kunde flytta eller ligga bakom ett relä. Reläer höll min hemadress dold, och senare kombinerade jag metoderna. De senaste åren har jag använt Tailscale i stället för öppna portar, beroende på hur stor servern är." },
+      ] },
+    ],
+    limits: { title: "Inte byggt än", text: "En NAS och en dedikerad server är fortfarande planer. Adresser, värdnamn och åtkomstuppgifter är utelämnade med avsikt." },
+    closing: "Spelservrarna lärde mig att exponera så lite som möjligt. Labbet är byggt kring den lärdomen.",
+  },
 ];
 
 const hu: CaseStudy[] = [
@@ -303,6 +358,32 @@ const hu: CaseStudy[] = [
     links: [["Repó a GitHubon", "https://github.com/Xentiles/NotchQ"]],
     media: { mp4: "/media/notchq-demo.mp4", webm: "/media/notchq-demo.webm", poster: "/media/notchq-poster.jpg", alt: "A NotchQ egy MacBookon: két kis százalékérték a kameranyílás mellett a Codexhez és a Claude Code-hoz, egy menü a visszaállási időkkel és a beállítások ablaka.", caption: "A NotchQ bemutatóklipje. Az értékek illusztratívak." },
     limits: { title: "Amit ez még nem bizonyít", text: "A működést Intel-alapú Maceken és régebbi macOS-verziókon, ezeket még nem ellenőriztem." },
+  },
+  {
+    key: "homelab",
+    kind: "Saját infrastruktúra, folyamatban",
+    title: "Otthoni labor",
+    lead: "Az MI-munkámhoz több számítási kapacitás kell, mint amennyi egy laptopban van, és nem mindig vagyok otthon. Ezért egy kis labort üzemeltetek: három gép egy privát hálózaton, és feladatonként döntöm el, melyik végezze a munkát. Több mint tíz év játékszerver-üzemeltetésből nőtt ki.",
+    summary: "Otthoni laborom: a MacBook Tailscale-en és SSH-n küld MI-ágensfeladatokat egy otthoni gépre, egy laptop kis helyi modelleket futtat. Játékszerverekből nőtt ki.",
+    sections: [
+      { title: "Mi hol fut", blocks: [
+        { type: "orbit", zone: "Otthoni hálózat", pc: ["Otthoni PC", "MI-ágensek, médiaszerver"], laptop: ["HP laptop", "Fájlok és kis helyi modellek"], mac: ["MacBook", "Kezelőfelület, bárhonnan"], link: "SSH Tailscale-en át", alt: "Az otthoni hálózatban van az otthoni PC, amely MI-ágenseket és egy médiaszervert futtat, és a HP laptop, amely fájlokat tárol és kis helyi modelleket futtat. A MacBook pályán kering körülötte, és Tailscale-en keresztül SSH-n éri el az otthoni PC-t.", caption: "Mi hol fut. A címeket, gépneveket és szolgáltatásokat szándékosan kihagytam." },
+        { type: "list", items: [
+          "MacBook: a kezelőfelület. Bárhonnan dolgozom róla, és innen küldök munkát a többi gépre.",
+          "Otthoni PC: MI-ágensek és nehezebb kísérletek, emellett egy médiaszerver és néhány más személyes szerver.",
+          "HP laptop: fájlok, valamint gyors, kis helyi modellek. A bemenet odamegy, a modell lefut, és a kimenet egyenesen visszakerül ahhoz a géphez, amelyik kérte.",
+          "Egy privát Tailscale-hálózat köti össze őket, így otthonon kívülről is elérem SSH-n a gépet anélkül, hogy portot nyitnék az internet felé.",
+        ] },
+      ] },
+      { title: "Hogyan mozog a munka", blocks: [{ type: "p", text: "Feladatonként döntöm el, mi hol fusson. A könnyű munka a MacBookon marad, a nehéz ágensfeladatok az otthoni gépre mennek, a kis modellhívások pedig a laptopra. Minden folyamat visszajelez, SSH-n vagy Discord-üzenetben, amikor egy lépés elkészül, így akkor is tudom, hogy egy feladat sikerült, ha nem ülök előtte." }] },
+      { title: "Ahol elkezdődött: játékszerverek", blocks: [
+        { type: "flow", items: ["Porttovábbítás", "DDoS-támadások", "Egy domainnév", "Relay szerverek", "Egy privát hálózat"] },
+        { type: "p", text: "Több mint tíz éve üzemeltetek szervereket Minecrafthoz, Rusthoz, az ARK: Survival Evolvedhez, az Unturnedhez és a Core Keeperhez. Eleinte a játékosok továbbított portokon át közvetlenül az otthoni internetkapcsolatomhoz csatlakoztak. Közben megoldottam, amikor a játékosok nem tudtak csatlakozni, útválasztási gondokat, és leállt szervereket, amikor az Unturned-, Minecraft- és ARK-szervereimet DDoS-támadás érte." },
+        { type: "p", text: "Egy otthoni kapcsolat nem tud elnyelni egy nagy támadást, ezért minden lépéssel kevesebbet tettem ki a netre. Egy domainnév stabil címet adott a játékosoknak, így a szerver költözhetett, vagy egy relay szerver mögé kerülhetett. A relay szerverek elrejtették az otthoni címemet, később pedig kombináltam ezeket a megoldásokat. Az utóbbi években nyitott portok helyett Tailscale-t használok, attól függően, mekkora a szerver." },
+      ] },
+    ],
+    limits: { title: "Ami még nincs kész", text: "Egy NAS és egy dedikált szerver egyelőre csak terv. A címeket, gépneveket és hozzáférési adatokat szándékosan kihagytam." },
+    closing: "A játékszerverek megtanították, hogy a lehető legkevesebbet tegyem ki a netre. A labor erre a tanulságra épül.",
   },
 ];
 

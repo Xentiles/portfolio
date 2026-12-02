@@ -326,6 +326,22 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .flow li { display: flex; align-items: center; gap: 8px; }
 .flow li span { padding: 8px 12px; border: 1px solid var(--ink-soft); border-radius: 6px; background: var(--surface); font: 500 13px/18px var(--font-ui); }
 .flow li:not(:last-child)::after { content: "→"; opacity: .6; font: 400 14px/1 var(--font-ui); }
+/* Home-lab map: inline SVG in the page ink. The wide drawing shows above 560px, the tall one below. */
+.orbit-frame { border: 1px solid var(--ink-soft); border-radius: 10px; background: var(--surface); padding: clamp(12px, 3vw, 28px); }
+.orbit-map svg { display: block; width: 100%; height: auto; overflow: visible; }
+.orbit-tall { display: none !important; max-width: 400px; margin-inline: auto; }
+@media (max-width: 560px) { .orbit-wide { display: none !important; } .orbit-tall { display: block !important; } }
+.orbit-map .o-soft { fill: none; stroke: var(--ink-soft); stroke-width: 1.2; }
+.orbit-map .o-dash { stroke-width: 1; stroke-dasharray: 3 5; }
+.orbit-map .o-line { stroke: var(--ink); stroke-opacity: .55; stroke-width: 1.2; }
+.orbit-map .o-ring { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.orbit-map .o-solid { fill: var(--ink); }
+.orbit-map .o-mover { fill: var(--accent); transition: fill 600ms ease; }
+.orbit-map .o-mover.rest { fill: var(--ink); }
+.orbit-map .o-name { font: 700 17px var(--font-display); fill: var(--ink); }
+.orbit-map .o-role { font: 400 13px var(--font-ui); fill: var(--ink); fill-opacity: .72; }
+.orbit-map .o-link { font: italic 400 14px var(--font-display); fill: var(--ink); fill-opacity: .72; }
+.orbit-map .o-zone { font: 500 12px var(--font-ui); fill: var(--ink); fill-opacity: .72; }
 .principle-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .principle-cards li { display: grid; gap: 6px; padding: 18px; border: 1px solid var(--ink-soft); border-radius: 8px; background: var(--surface); }
 .principle-cards strong { font: 700 17px/1.3 var(--font-display); }

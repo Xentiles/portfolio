@@ -865,6 +865,32 @@ float fineAt(vec2 pixel, float t){
   addEventListener("pageshow", wake);
   addEventListener("focus", wake);
 
+  /* ---------- Home-lab map ---------- */
+  // The orange dot travels once from the MacBook to the home PC (transit easing) when the map comes into
+  // view, then rests in ink. It stays at rest with reduced motion or while motion is paused.
+  { const map = document.querySelector("[data-orbit-map]");
+    if (map && "IntersectionObserver" in window) {
+      const movers = [...map.querySelectorAll(".o-mover")];
+      const pts = m => [m.dataset.from, m.dataset.to].map(v => v.split(",").map(Number));
+      const place = (m, [x, y]) => { m.setAttribute("cx", x.toFixed(1)); m.setAttribute("cy", y.toFixed(1)); };
+      const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const still = () => reduce || paused;
+      if (!still()) movers.forEach(m => place(m, pts(m)[0]));
+      const travel = () => {
+        if (still()) { movers.forEach(m => { place(m, pts(m)[1]); m.classList.add("rest"); }); return; }
+        movers.forEach(m => m.classList.remove("rest"));
+        const t0 = performance.now(), dur = 1600;
+        const step = now => {
+          const t = Math.min(1, (now - t0) / dur), k = still() ? 1 : ease(t);
+          movers.forEach(m => { const [a, b] = pts(m); place(m, [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]); });
+          if (t < 1 && !still()) requestAnimationFrame(step); else movers.forEach(m => { place(m, pts(m)[1]); m.classList.add("rest"); });
+        };
+        requestAnimationFrame(step);
+      };
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); setTimeout(travel, 250); } }, { threshold: 0.5 });
+      io.observe(map.querySelector(".orbit-frame"));
+    } }
+
   primeOrbit();
   apply();
   requestAnimationFrame(loop);
