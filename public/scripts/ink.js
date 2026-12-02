@@ -955,8 +955,12 @@ float fineAt(vec2 pixel, float t){
         s.svg.querySelector(".o-arrow").setAttribute("d", `M${bk[0] + nx * 5} ${bk[1] + ny * 5} L${tip[0]} ${tip[1]} L${bk[0] - nx * 5} ${bk[1] - ny * 5}`);
         place(s.m, mac); s.trail.forEach(t => place(t, mac));
       };
+      // The tilt starts from the desktop's side view, with the labels out of sight until the camera stops.
+      const startCam = s => ({ k: s.svg.viewBox.baseVal.width / 720, t: 1, c: s.cam.c });
+      const prime = s => { s.svg.querySelector(".o-labels").classList.add("settling"); aim(s, startCam(s)); };
+      const settle = s => { aim(s, s.cam); s.svg.querySelector(".o-labels").classList.remove("settling"); s.ready = true; };
       const tilt = s => new Promise(done => {
-        const box = s.svg.viewBox.baseVal, end = s.cam, start = { k: box.width / 720, t: 1, c: end.c }, labels = s.svg.querySelector(".o-labels");
+        const end = s.cam, start = startCam(s), labels = s.svg.querySelector(".o-labels");
         labels.classList.add("settling"); aim(s, start);
         const t0 = performance.now(), dur = 1400;
         const step = now => {
@@ -995,10 +999,12 @@ float fineAt(vec2 pixel, float t){
       const begin = async () => {
         const pending = svgs.filter(s => !s.ready && shown(s));
         if (pending.length && !still()) { tilting = true; await Promise.all(pending.map(tilt)); tilting = false; }
-        svgs.forEach(s => { if (!s.ready && (still() || !shown(s))) s.ready = still(); });
+        svgs.forEach(s => { if (!s.ready && still()) settle(s); });
         if (inView && !running && !timer) timer = setTimeout(run, 300);
       };
-      if (still()) svgs.forEach(s => s.ready = true);
+      // Before the map is ever drawn, a view that will tilt is set to where the tilt begins, so the finished map
+      // never shows first and then jumps back to start. With reduced motion or pause it is drawn finished.
+      svgs.forEach(s => { if (!s.ready) { if (still()) s.ready = true; else prime(s); } });
       rest();
       new IntersectionObserver(es => {
         inView = es.some(e => e.isIntersecting);
