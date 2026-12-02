@@ -952,13 +952,14 @@ float fineAt(vec2 pixel, float t){
   primeOrbit();
   apply();
   requestAnimationFrame(loop);
-  // Entrance: the ink blooms in on a fresh load. A page entered through a cross-document view transition
-  // shows at once, because the transition is its entrance (blooming after it flashed the finished page first).
-  // pagereveal fires just before the first frame; the head script notes it if it came before this script.
+  // Entrance: the ink blooms in, on a fresh load and after a cross-document view transition alike. Content
+  // stays hidden from the first frame (head script) until the bloom has set its masks, so the finished page
+  // never flashes first. pagereveal fires just before the first frame; the head script notes it if it came
+  // before this script, so the bloom starts as early as it can.
   { let started = false;
     const enter = () => {
       if (started) return; started = true;
-      if (root.dataset.revealed !== "vt") bloomAll(document.querySelector(".page"), 150);
+      bloomAll(document.querySelector(".page"), 150);
       root.classList.remove("ink-pending");
     };
     if (root.dataset.revealed || !("onpagereveal" in window)) enter();

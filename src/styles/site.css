@@ -369,8 +369,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 
 /* Card to case study: the project title glides into the page heading (cross-document View Transitions). */
 @view-transition { navigation: auto; }
-/* Until the script starts the bloom, content waits unseen, so no finished frame flashes before the ink soaks in.
-   A page entered through a view transition skips the bloom: the transition is its entrance. */
+/* Until the script starts the bloom, content waits unseen, so no finished frame flashes before the ink soaks in,
+   whether the page loads fresh or arrives through a view transition. */
 .ink-pending [data-ink] { visibility: hidden; }
 /* Things in transit use orbital timing: quick through the middle, slow at both ends. */
 :root { --transit: cubic-bezier(.65, 0, .35, 1); }
