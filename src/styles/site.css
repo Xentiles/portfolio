@@ -347,8 +347,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .orbit-map .o-solid { fill: var(--ink); transform-box: fill-box; transform-origin: center; }
 .orbit-map .o-solid.arrive { animation: o-arrive 700ms var(--spring); }
 @keyframes o-arrive { 35% { transform: scale(1.3); } }
-.orbit-map .o-mover { fill: var(--accent); transition: fill 500ms ease; }
-.orbit-map .o-mover.rest { fill: var(--ink); }
+.orbit-map .o-mover { fill: var(--accent); opacity: 0; }
 .orbit-map .o-trail { fill: var(--accent); opacity: 0; }
 .orbit-map .o-name { font: 700 17px var(--font-display); fill: var(--ink); }
 .orbit-map .o-role { font: 400 13px var(--font-ui); fill: var(--ink); fill-opacity: .72; }

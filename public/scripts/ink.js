@@ -930,17 +930,21 @@ float fineAt(vec2 pixel, float t){
   /* ---------- Home-lab map ---------- */
   // One solar system, one camera. On phones the map starts from the desktop's side view and the camera
   // tilts up into place (transit easing) the first time it comes into view; then the labels settle in.
-  // After that, every four seconds while the map is in view, the orange dot leaves the MacBook, travels to
-  // the home PC with a short fading trail, and the PC answers with a small arrive spring. Between runs the
-  // dot rests in ink inside the MacBook ring. Reduced motion or pause keeps everything at rest.
+  // After that, every four seconds while the map is in view, the orange dot grows out of the MacBook as it
+  // leaves, travels to the home PC with a short fading trail, and sinks into it; the PC answers with a small
+  // arrive spring. The dot exists only in transit (orange only on moving things): between runs the MacBook is
+  // an empty ring like the laptop and the arrow alone gives the direction. Nothing starts until the map has
+  // finished inking in. Reduced motion or pause keeps everything at rest, with no dot.
   { const map = document.querySelector("[data-orbit-map]");
     if (map && "IntersectionObserver" in window) {
       const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      // The trip leaves a little sooner than the camera's easing, so the dot never seems to sit before it goes.
+      const trip = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       const place = (el, [x, y]) => { el.setAttribute("cx", x.toFixed(1)); el.setAttribute("cy", y.toFixed(1)); };
       const still = () => reduce || paused;
       const svgs = [...map.querySelectorAll("svg")].map(svg => {
         const m = svg.querySelector(".o-mover"), [a, b] = [m.dataset.from, m.dataset.to].map(v => v.split(",").map(Number));
-        return { svg, m, a, b, trail: [...svg.querySelectorAll(".o-trail")], pc: svg.querySelector(".o-solid"), cam: JSON.parse(svg.dataset.cam), base: JSON.parse(svg.dataset.base), ready: !svg.classList.contains("orbit-tall") };
+        return { svg, m, a, b, r: +m.getAttribute("r"), trail: [...svg.querySelectorAll(".o-trail")], pc: svg.querySelector(".o-solid"), cam: JSON.parse(svg.dataset.cam), base: JSON.parse(svg.dataset.base), ready: !svg.classList.contains("orbit-tall") };
       });
       const shown = s => s.svg.getBoundingClientRect().width > 0;
       // Point the camera: move the orbits by matrix, and redraw the nodes, line and arrowhead at true size.
@@ -954,6 +958,8 @@ float fineAt(vec2 pixel, float t){
         const tip = [pc[0] - dx * 22, pc[1] - dy * 22], bk = [tip[0] - dx * 9, tip[1] - dy * 9];
         s.svg.querySelector(".o-arrow").setAttribute("d", `M${bk[0] + nx * 5} ${bk[1] + ny * 5} L${tip[0]} ${tip[1]} L${bk[0] - nx * 5} ${bk[1] - ny * 5}`);
         place(s.m, mac); s.trail.forEach(t => place(t, mac));
+        // The trip always runs between the nodes as they are drawn now, whatever the camera.
+        s.a = mac; s.b = pc;
       };
       // The tilt starts from the desktop's side view, with the labels out of sight until the camera stops.
       const startCam = s => ({ k: s.svg.viewBox.baseVal.width / 720, t: 1, c: s.cam.c });
@@ -967,11 +973,19 @@ float fineAt(vec2 pixel, float t){
           const p = still() ? 1 : ease(Math.min(1, (now - t0) / dur));
           aim(s, { k: start.k + (end.k - start.k) * p, t: start.t + (end.t - start.t) * p, c: end.c });
           if (p < 1) { requestAnimationFrame(step); return; }
-          labels.classList.remove("settling"); s.ready = true; setTimeout(done, 500);
+          labels.classList.remove("settling"); s.ready = true; done();
         };
         requestAnimationFrame(step);
       });
-      const rest = () => svgs.forEach(s => { place(s.m, s.a); s.m.classList.add("rest"); s.m.style.opacity = ""; s.trail.forEach(t => t.style.opacity = 0); });
+      // At rest there is no dot: it waits, hidden, on the MacBook as drawn now.
+      const rest = () => svgs.forEach(s => { place(s.m, s.a); s.m.style.opacity = 0; s.trail.forEach(t => t.style.opacity = 0); });
+      // The map's own ink bloom (its section's mask) has to clear before anything moves; capped so a stalled
+      // bloom can never hold the map still.
+      const inked = () => new Promise(done => {
+        const host = map.closest("[data-ink]") || map, t0 = performance.now();
+        const look = now => { if ((!host.style.maskImage && !host.style.webkitMaskImage && !document.documentElement.classList.contains("ink-pending")) || now - t0 > 3000) done(); else requestAnimationFrame(look); };
+        requestAnimationFrame(look);
+      });
       let inView = false, running = false, timer = 0, tilting = false;
       const every = () => +(map.dataset.every || 4000);
       const run = () => {
@@ -979,24 +993,27 @@ float fineAt(vec2 pixel, float t){
         if (!inView || still()) { rest(); return; }
         const live = svgs.filter(s => s.ready);
         running = true;
-        live.forEach(s => s.m.classList.remove("rest"));
+        live.forEach(s => { s.m.setAttribute("r", 0); s.m.style.opacity = 1; });
         const t0 = performance.now(), dur = 1500, lag = [0.05, 0.1, 0.15], fade = [.5, .3, .15];
         const at = (s, k) => [s.a[0] + (s.b[0] - s.a[0]) * k, s.a[1] + (s.b[1] - s.a[1]) * k];
         const step = now => {
           const t = Math.min(1, (now - t0) / dur);
           if (still()) { running = false; rest(); return; }
           live.forEach(s => {
-            place(s.m, at(s, ease(t)));
-            s.trail.forEach((el, i) => { place(el, at(s, ease(Math.max(0, t - lag[i])))); el.style.opacity = t > 0 && t < 1 ? fade[i] * Math.min(1, t / lag[i]) : 0; });
+            place(s.m, at(s, trip(t)));
+            s.m.setAttribute("r", (s.r * Math.min(1, t / .14)).toFixed(2));   // grows out of the MacBook as it leaves
+            s.trail.forEach((el, i) => { place(el, at(s, trip(Math.max(0, t - lag[i])))); el.style.opacity = t > 0 && t < 1 ? fade[i] * Math.min(1, t / lag[i]) : 0; });
           });
           if (t < 1) { requestAnimationFrame(step); return; }
-          // Arrive: the dot sinks into the PC, which answers with a small spring, then it waits at home.
+          // Arrive: the dot sinks into the PC, which answers with a small spring; it is gone until the next run.
           live.forEach(s => { s.m.style.opacity = 0; s.pc.classList.remove("arrive"); void s.pc.getBBox(); s.pc.classList.add("arrive"); });
           setTimeout(() => { rest(); running = false; if (inView && !still()) timer = setTimeout(run, every() - dur); }, 700);
         };
         requestAnimationFrame(step);
       };
+      let first = true;
       const begin = async () => {
+        if (first) { first = false; tilting = true; await inked(); tilting = false; if (!inView) return; }
         const pending = svgs.filter(s => !s.ready && shown(s));
         if (pending.length && !still()) { tilting = true; await Promise.all(pending.map(tilt)); tilting = false; }
         svgs.forEach(s => { if (!s.ready && still()) settle(s); });
